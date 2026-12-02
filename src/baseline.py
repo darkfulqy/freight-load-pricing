@@ -66,14 +66,18 @@ _CORE_RATE_CARD_COLS: tuple[str, ...] = (
 
 
 def _exact_mean(values: np.ndarray) -> float:
-    """Order-invariant floating-point mean via sorted summation."""
+    """Order-invariant floating-point mean via sorted summation.
+
+    Sorting before reduction ensures bit-for-bit reproducibility when input
+    rows are permuted (floating-point addition is non-associative).
+    """
     if len(values) == 0:
         return 0.0
     return float(np.sum(np.sort(values)) / float(len(values)))
 
 
 def _exact_median(values: np.ndarray) -> float:
-    """Order-invariant floating-point median."""
+    """Order-invariant floating-point median (sorted before midpoint averaging)."""
     if len(values) == 0:
         return 0.0
     return float(np.median(np.sort(values)))

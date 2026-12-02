@@ -36,6 +36,10 @@ import numpy as np
 import pandas as pd
 
 from src.data import QUOTE_TIME_FEATURES, pickup_regime
+from src.feature_engineering import (
+    PREPROCESSOR_TYPE_ENGINEERED,
+    EngineeredFeaturePreprocessor,
+)
 from src.features import QuoteFeaturePreprocessor
 
 MODEL_SCHEMA_VERSION = "week2-v1"
@@ -45,12 +49,20 @@ DEFAULT_RIDGE_PARAMS: dict[str, Any] = {
     "max_iter": 2000,
     "tol": 1e-8,
 }
+DEFAULT_HUBER_PARAMS: dict[str, Any] = {
+    "delta": 2.0,
+    "l2_reg": 2.0,
+    "learning_rate": 0.05,
+    "max_iter": 3000,
+    "tol": 1e-8,
+}
 DEFAULT_GBDT_PARAMS: dict[str, Any] = {
     "n_estimators": 100,
     "learning_rate": 0.1,
     "max_depth": 3,
     "min_samples_split": 2,
     "min_samples_leaf": 1,
+    "reg_lambda": 0.0,
 }
 
 
@@ -221,6 +233,162 @@ class GradientDescentRidgeRegressor:
         return obj
 
 
+@dataclass
+class HuberGradientDescentRegressor:
+    """Robust Huber-loss linear regression with L2 weight penalty via batch GD.
+
+    Minimizes the sample-normalized smooth Huber objective:
+        L(w, b) = (1 / n) * sum_i H_delta(x_i^T w + b - y_i) + (l2_reg / 2) * ||w||_2^2
+    where ``H_delta(r) = 0.5 * r^2`` for ``|r| <= delta`` and
+    ``delta * (|r| - 0.5 * delta)`` otherwise. Intercept ``b`` is unpenalized
+    and initialized at ``median(y)`` to balance MAE robustness against tail RMSE.
+    """
+
+    delta: float = 2.0
+    l2_reg: float = 2.0
+    learning_rate: float = 0.05
+    max_iter: int = 3000
+    tol: float = 1e-8
+
+    weights_: np.ndarray = field(default_factory=lambda: np.empty(0, dtype=np.float64), init=False)
+    intercept_: float = field(default=0.0, init=False)
+    loss_history_: list[float] = field(default_factory=list, init=False)
+    grad_norm_history_: list[float] = field(default_factory=list, init=False)
+    history_iters_: list[int] = field(default_factory=list, init=False)
+    n_iter_: int = field(default=0, init=False)
+    converged_: bool = field(default=False, init=False)
+    is_fitted_: bool = field(default=False, init=False)
+
+    def __post_init__(self) -> None:
+        if self.delta <= 0.0:
+            raise ValueError("delta must be > 0.")
+        if self.l2_reg < 0.0:
+            raise ValueError("l2_reg must be >= 0.")
+        if self.learning_rate <= 0.0:
+            raise ValueError("learning_rate must be > 0.")
+        if self.max_iter < 1:
+            raise ValueError("max_iter must be >= 1.")
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> HuberGradientDescentRegressor:
+        """Fit robust Huber linear weights and intercept via batch gradient descent."""
+        X_arr = np.asarray(X, dtype=np.float64)
+        y_arr = np.asarray(y, dtype=np.float64)
+        if X_arr.ndim != 2:
+            raise ValueError("X must be 2-dimensional.")
+        n, p = X_arr.shape
+        if n == 0 or len(y_arr) != n:
+            raise ValueError("X and y must be non-empty with matching row counts.")
+
+        w = np.zeros(p, dtype=np.float64)
+        b = float(np.median(y_arr))
+        loss_hist: list[float] = []
+        grad_hist: list[float] = []
+        converged = False
+        delta = float(self.delta)
+
+        for it in range(1, self.max_iter + 1):
+            r = X_arr @ w + b - y_arr
+            abs_r = np.abs(r)
+            quad = abs_r <= delta
+            huber_vals = np.where(quad, 0.5 * (r ** 2), delta * (abs_r - 0.5 * delta))
+            loss = float(np.mean(huber_vals)) + 0.5 * self.l2_reg * float(np.dot(w, w))
+            psi = np.where(quad, r, delta * np.sign(r))
+            grad_w = (X_arr.T @ psi) / n + self.l2_reg * w
+            grad_b = float(np.mean(psi))
+            grad_norm = float(np.sqrt(float(np.dot(grad_w, grad_w)) + grad_b ** 2))
+
+            loss_hist.append(loss)
+            grad_hist.append(grad_norm)
+
+            if grad_norm <= self.tol:
+                converged = True
+                self.n_iter_ = it
+                break
+
+            w = w - self.learning_rate * grad_w
+            b = b - self.learning_rate * grad_b
+        else:
+            self.n_iter_ = self.max_iter
+
+        self.weights_ = w
+        self.intercept_ = float(b)
+        self.loss_history_ = loss_hist
+        self.grad_norm_history_ = grad_hist
+        self.history_iters_ = list(range(1, len(loss_hist) + 1))
+        self.converged_ = converged
+        self.is_fitted_ = True
+        return self
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        """Predict target values for feature matrix ``X``."""
+        if not self.is_fitted_:
+            raise RuntimeError("HuberGradientDescentRegressor must be fitted before predict().")
+        X_arr = np.asarray(X, dtype=np.float64)
+        if len(X_arr) == 0:
+            return np.empty(0, dtype=np.float64)
+        return X_arr @ self.weights_ + self.intercept_
+
+    def to_dict(self) -> dict[str, Any]:
+        """Serialize Huber GD estimator parameters and optimization summary."""
+        if not self.is_fitted_:
+            raise RuntimeError("Cannot serialize an unfitted HuberGradientDescentRegressor.")
+        total_pts = len(self.loss_history_)
+        iter_axis = (
+            self.history_iters_
+            if len(self.history_iters_) == total_pts
+            else list(range(1, total_pts + 1))
+        )
+        step = max(1, total_pts // 200)
+        sampled_pos = list(range(0, total_pts, step))
+        if sampled_pos[-1] != total_pts - 1:
+            sampled_pos.append(total_pts - 1)
+        return {
+            "model_type": "huber_gd",
+            "params": {
+                "delta": float(self.delta),
+                "l2_reg": float(self.l2_reg),
+                "learning_rate": float(self.learning_rate),
+                "max_iter": int(self.max_iter),
+                "tol": float(self.tol),
+            },
+            "weights": [float(v) for v in self.weights_.tolist()],
+            "intercept": float(self.intercept_),
+            "diagnostics": {
+                "n_iter": int(self.n_iter_),
+                "converged": bool(self.converged_),
+                "initial_loss": float(self.loss_history_[0]),
+                "final_loss": float(self.loss_history_[-1]),
+                "initial_grad_norm": float(self.grad_norm_history_[0]),
+                "final_grad_norm": float(self.grad_norm_history_[-1]),
+                "sampled_iters": [int(iter_axis[i]) for i in sampled_pos],
+                "sampled_loss": [float(self.loss_history_[i]) for i in sampled_pos],
+                "sampled_grad_norm": [float(self.grad_norm_history_[i]) for i in sampled_pos],
+            },
+        }
+
+    @classmethod
+    def from_dict(cls, payload: dict[str, Any]) -> HuberGradientDescentRegressor:
+        """Reconstruct a fitted Huber GD estimator from serialized dict."""
+        params = payload["params"]
+        obj = cls(
+            delta=float(params["delta"]),
+            l2_reg=float(params["l2_reg"]),
+            learning_rate=float(params["learning_rate"]),
+            max_iter=int(params["max_iter"]),
+            tol=float(params["tol"]),
+        )
+        obj.weights_ = np.asarray(payload["weights"], dtype=np.float64)
+        obj.intercept_ = float(payload["intercept"])
+        diag = payload.get("diagnostics", {})
+        obj.n_iter_ = int(diag.get("n_iter", 0))
+        obj.converged_ = bool(diag.get("converged", True))
+        obj.history_iters_ = [int(v) for v in diag.get("sampled_iters", [])]
+        obj.loss_history_ = [float(v) for v in diag.get("sampled_loss", [])]
+        obj.grad_norm_history_ = [float(v) for v in diag.get("sampled_grad_norm", [])]
+        obj.is_fitted_ = True
+        return obj
+
+
 def _fit_cart_tree(
     X: np.ndarray,
     y: np.ndarray,
@@ -229,10 +397,12 @@ def _fit_cart_tree(
     min_samples_leaf: int,
     gain_accum: np.ndarray,
     depth: int = 0,
+    reg_lambda: float = 0.0,
 ) -> dict[str, Any]:
-    """Recursively fit a deterministic exact-split CART regression tree (MSE criterion)."""
+    """Recursively fit a deterministic exact-split CART regression tree (L2-regularized MSE)."""
     n = len(y)
-    leaf_val = float(np.mean(y))
+    total_sum = float(np.sum(y))
+    leaf_val = float(total_sum / (float(n) + reg_lambda)) if (n + reg_lambda) > 0.0 else 0.0
     if depth >= max_depth or n < min_samples_split or n < 2 * min_samples_leaf:
         return {"leaf": True, "value": leaf_val, "n_samples": int(n)}
 
@@ -241,8 +411,7 @@ def _fit_cart_tree(
     if y_max - y_min <= 1e-12:
         return {"leaf": True, "value": leaf_val, "n_samples": int(n)}
 
-    total_sum = float(np.sum(y))
-    parent_score = (total_sum * total_sum) / n
+    parent_score = (total_sum * total_sum) / (float(n) + reg_lambda)
     best_gain = 0.0
     best_feat = -1
     best_thresh = 0.0
@@ -263,7 +432,7 @@ def _fit_cart_tree(
         if not np.any(valid):
             continue
         right_sum = total_sum - csum
-        score = (csum * csum) / left_counts + (right_sum * right_sum) / right_counts
+        score = (csum * csum) / (left_counts + reg_lambda) + (right_sum * right_sum) / (right_counts + reg_lambda)
         gain = np.where(valid, score - parent_score, -1.0)
         best_idx = int(np.argmax(gain))
         cand_gain = float(gain[best_idx])
@@ -287,10 +456,24 @@ def _fit_cart_tree(
         "gain": float(best_gain),
         "n_samples": int(n),
         "left": _fit_cart_tree(
-            X[mask], y[mask], max_depth, min_samples_split, min_samples_leaf, gain_accum, depth + 1
+            X[mask],
+            y[mask],
+            max_depth,
+            min_samples_split,
+            min_samples_leaf,
+            gain_accum,
+            depth + 1,
+            reg_lambda=reg_lambda,
         ),
         "right": _fit_cart_tree(
-            X[~mask], y[~mask], max_depth, min_samples_split, min_samples_leaf, gain_accum, depth + 1
+            X[~mask],
+            y[~mask],
+            max_depth,
+            min_samples_split,
+            min_samples_leaf,
+            gain_accum,
+            depth + 1,
+            reg_lambda=reg_lambda,
         ),
     }
 
@@ -320,6 +503,7 @@ class GradientBoostedTreesRegressor:
     max_depth: int = 3
     min_samples_split: int = 2
     min_samples_leaf: int = 1
+    reg_lambda: float = 0.0
 
     init_prediction_: float = field(default=0.0, init=False)
     trees_: list[dict[str, Any]] = field(default_factory=list, init=False)
@@ -340,6 +524,8 @@ class GradientBoostedTreesRegressor:
             raise ValueError("min_samples_split must be >= 2.")
         if self.min_samples_leaf < 1:
             raise ValueError("min_samples_leaf must be >= 1.")
+        if self.reg_lambda < 0.0:
+            raise ValueError("reg_lambda must be >= 0.")
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> GradientBoostedTreesRegressor:
         """Fit additive CART trees to squared-error negative gradients."""
@@ -366,6 +552,7 @@ class GradientBoostedTreesRegressor:
                 min_samples_split=self.min_samples_split,
                 min_samples_leaf=self.min_samples_leaf,
                 gain_accum=gain_accum,
+                reg_lambda=self.reg_lambda,
             )
             update = _predict_cart_tree(tree, X_arr)
             pred = pred + self.learning_rate * update
@@ -425,6 +612,7 @@ class GradientBoostedTreesRegressor:
                 "max_depth": int(self.max_depth),
                 "min_samples_split": int(self.min_samples_split),
                 "min_samples_leaf": int(self.min_samples_leaf),
+                "reg_lambda": float(self.reg_lambda),
             },
             "init_prediction": float(self.init_prediction_),
             "trees": self.trees_,
@@ -445,6 +633,7 @@ class GradientBoostedTreesRegressor:
             max_depth=int(params["max_depth"]),
             min_samples_split=int(params["min_samples_split"]),
             min_samples_leaf=int(params["min_samples_leaf"]),
+            reg_lambda=float(params.get("reg_lambda", 0.0)),
         )
         obj.init_prediction_ = float(payload["init_prediction"])
         obj.trees_ = list(payload["trees"])
@@ -460,8 +649,12 @@ class TrainedModelBundle:
     """Self-contained model artifact combining preprocessor, estimator, and metadata."""
 
     name: str
-    preprocessor: QuoteFeaturePreprocessor
-    estimator: GradientDescentRidgeRegressor | GradientBoostedTreesRegressor
+    preprocessor: QuoteFeaturePreprocessor | EngineeredFeaturePreprocessor
+    estimator: (
+        GradientDescentRidgeRegressor
+        | HuberGradientDescentRegressor
+        | GradientBoostedTreesRegressor
+    )
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def predict(self, df: pd.DataFrame) -> np.ndarray:
@@ -529,13 +722,24 @@ class TrainedModelBundle:
     @classmethod
     def from_dict(cls, payload: dict[str, Any]) -> TrainedModelBundle:
         """Load bundle from parsed JSON dictionary."""
-        preprocessor = QuoteFeaturePreprocessor.from_dict(payload["preprocessor"])
+        prep_payload = payload["preprocessor"]
+        if prep_payload.get("preprocessor_type") == PREPROCESSOR_TYPE_ENGINEERED:
+            preprocessor: QuoteFeaturePreprocessor | EngineeredFeaturePreprocessor = (
+                EngineeredFeaturePreprocessor.from_dict(prep_payload)
+            )
+        else:
+            preprocessor = QuoteFeaturePreprocessor.from_dict(prep_payload)
+
         est_payload = payload["estimator"]
         model_type = est_payload["model_type"]
         if model_type == "gd_ridge":
-            estimator: GradientDescentRidgeRegressor | GradientBoostedTreesRegressor = (
-                GradientDescentRidgeRegressor.from_dict(est_payload)
-            )
+            estimator: (
+                GradientDescentRidgeRegressor
+                | HuberGradientDescentRegressor
+                | GradientBoostedTreesRegressor
+            ) = GradientDescentRidgeRegressor.from_dict(est_payload)
+        elif model_type == "huber_gd":
+            estimator = HuberGradientDescentRegressor.from_dict(est_payload)
         elif model_type == "gbdt":
             estimator = GradientBoostedTreesRegressor.from_dict(est_payload)
         else:
