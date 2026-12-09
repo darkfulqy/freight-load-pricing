@@ -398,6 +398,8 @@ def _fit_cart_tree(
     gain_accum: np.ndarray,
     depth: int = 0,
     reg_lambda: float = 0.0,
+    feature_indices: np.ndarray | None = None,
+    split_counts: np.ndarray | None = None,
 ) -> dict[str, Any]:
     """Recursively fit a deterministic exact-split CART regression tree (L2-regularized MSE)."""
     n = len(y)
@@ -417,11 +419,13 @@ def _fit_cart_tree(
     best_thresh = 0.0
 
     n_features = X.shape[1]
+    cand_features = range(n_features) if feature_indices is None else feature_indices
     left_counts = np.arange(1, n, dtype=np.float64)
     right_counts = float(n) - left_counts
 
-    for j in range(n_features):
-        xj = X[:, j]
+    for j in cand_features:
+        j_int = int(j)
+        xj = X[:, j_int]
         order = np.argsort(xj, kind="mergesort")
         xs = xj[order]
         if xs[0] == xs[-1]:
@@ -438,7 +442,7 @@ def _fit_cart_tree(
         cand_gain = float(gain[best_idx])
         if cand_gain > best_gain + 1e-12:
             best_gain = cand_gain
-            best_feat = j
+            best_feat = j_int
             best_thresh = float(0.5 * (xs[best_idx] + xs[best_idx + 1]))
 
     if best_feat == -1:
@@ -449,6 +453,8 @@ def _fit_cart_tree(
         return {"leaf": True, "value": leaf_val, "n_samples": int(n)}
 
     gain_accum[best_feat] += best_gain
+    if split_counts is not None:
+        split_counts[best_feat] += 1
     return {
         "leaf": False,
         "feature_idx": int(best_feat),
@@ -464,6 +470,8 @@ def _fit_cart_tree(
             gain_accum,
             depth + 1,
             reg_lambda=reg_lambda,
+            feature_indices=feature_indices,
+            split_counts=split_counts,
         ),
         "right": _fit_cart_tree(
             X[~mask],
@@ -474,8 +482,20 @@ def _fit_cart_tree(
             gain_accum,
             depth + 1,
             reg_lambda=reg_lambda,
+            feature_indices=feature_indices,
+            split_counts=split_counts,
         ),
     }
+
+
+def _count_tree_splits(node: dict[str, Any], counts: dict[int, int]) -> None:
+    """Recursively accumulate internal split counts per feature index."""
+    if node.get("leaf", True):
+        return
+    fidx = int(node["feature_idx"])
+    counts[fidx] = counts.get(fidx, 0) + 1
+    _count_tree_splits(node["left"], counts)
+    _count_tree_splits(node["right"], counts)
 
 
 def _predict_cart_tree(node: dict[str, Any], X: np.ndarray) -> np.ndarray:
@@ -504,12 +524,18 @@ class GradientBoostedTreesRegressor:
     min_samples_split: int = 2
     min_samples_leaf: int = 1
     reg_lambda: float = 0.0
+    subsample: float = 1.0
+    colsample_bytree: float = 1.0
+    random_state: int | None = None
 
     init_prediction_: float = field(default=0.0, init=False)
     trees_: list[dict[str, Any]] = field(default_factory=list, init=False)
     train_mse_history_: list[float] = field(default_factory=list, init=False)
     feature_importances_: np.ndarray = field(
         default_factory=lambda: np.empty(0, dtype=np.float64), init=False
+    )
+    split_feature_counts_: np.ndarray = field(
+        default_factory=lambda: np.empty(0, dtype=np.int64), init=False
     )
     is_fitted_: bool = field(default=False, init=False)
 
@@ -526,6 +552,10 @@ class GradientBoostedTreesRegressor:
             raise ValueError("min_samples_leaf must be >= 1.")
         if self.reg_lambda < 0.0:
             raise ValueError("reg_lambda must be >= 0.")
+        if not (0.0 < self.subsample <= 1.0):
+            raise ValueError("subsample must be in (0.0, 1.0].")
+        if not (0.0 < self.colsample_bytree <= 1.0):
+            raise ValueError("colsample_bytree must be in (0.0, 1.0].")
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> GradientBoostedTreesRegressor:
         """Fit additive CART trees to squared-error negative gradients."""
@@ -542,17 +572,38 @@ class GradientBoostedTreesRegressor:
         trees: list[dict[str, Any]] = []
         mse_hist: list[float] = []
         gain_accum = np.zeros(p, dtype=np.float64)
+        split_counts = np.zeros(p, dtype=np.int64)
+
+        use_stochastic = (self.subsample < 1.0) or (self.colsample_bytree < 1.0)
+        rng = np.random.default_rng(42 if self.random_state is None else self.random_state) if use_stochastic else None
+        n_sub_rows = max(2, int(round(self.subsample * n))) if self.subsample < 1.0 else n
+        n_sub_cols = max(1, int(round(self.colsample_bytree * p))) if self.colsample_bytree < 1.0 else p
 
         for _ in range(self.n_estimators):
             neg_grad = y_arr - pred
+            if self.subsample < 1.0 and rng is not None:
+                row_idx = rng.choice(n, size=n_sub_rows, replace=False)
+                X_fit = X_arr[row_idx]
+                g_fit = neg_grad[row_idx]
+            else:
+                X_fit = X_arr
+                g_fit = neg_grad
+
+            if self.colsample_bytree < 1.0 and rng is not None:
+                feat_idx = np.sort(rng.choice(p, size=n_sub_cols, replace=False))
+            else:
+                feat_idx = None
+
             tree = _fit_cart_tree(
-                X_arr,
-                neg_grad,
+                X_fit,
+                g_fit,
                 max_depth=self.max_depth,
                 min_samples_split=self.min_samples_split,
                 min_samples_leaf=self.min_samples_leaf,
                 gain_accum=gain_accum,
                 reg_lambda=self.reg_lambda,
+                feature_indices=feat_idx,
+                split_counts=split_counts,
             )
             update = _predict_cart_tree(tree, X_arr)
             pred = pred + self.learning_rate * update
@@ -569,8 +620,53 @@ class GradientBoostedTreesRegressor:
         self.trees_ = trees
         self.train_mse_history_ = mse_hist
         self.feature_importances_ = importances
+        self.split_feature_counts_ = split_counts
         self.is_fitted_ = True
         return self
+
+    def split_diagnostics(self, feature_names: list[str] | None = None) -> dict[str, Any]:
+        """Quantify feature split diversity and concentration across fitted trees."""
+        if not self.is_fitted_:
+            raise RuntimeError("GradientBoostedTreesRegressor must be fitted before split_diagnostics().")
+        counts = self.split_feature_counts_
+        if len(counts) == 0:
+            raw_counts: dict[int, int] = {}
+            for tree in self.trees_:
+                _count_tree_splits(tree, raw_counts)
+            p = max(len(self.feature_importances_), (max(raw_counts) + 1) if raw_counts else 0)
+            counts = np.zeros(p, dtype=np.int64)
+            for fidx, cnt in raw_counts.items():
+                if fidx < p:
+                    counts[fidx] = cnt
+        total_splits = int(np.sum(counts))
+        distinct_features = int(np.sum(counts > 0))
+        if total_splits > 0:
+            shares = counts.astype(np.float64) / float(total_splits)
+            top1_idx = int(np.argmax(counts))
+            top1_share = float(shares[top1_idx])
+            hhi = float(np.sum(shares ** 2))
+            nonzero = shares[shares > 0]
+            entropy = float(-np.sum(nonzero * np.log(nonzero)))
+            effective_features = float(np.exp(entropy))
+        else:
+            top1_idx = -1
+            top1_share = 0.0
+            hhi = 0.0
+            effective_features = 0.0
+        top1_name = (
+            feature_names[top1_idx]
+            if (feature_names is not None and 0 <= top1_idx < len(feature_names))
+            else (f"feature_{top1_idx}" if top1_idx >= 0 else "none")
+        )
+        return {
+            "total_splits": total_splits,
+            "distinct_split_features": distinct_features,
+            "top1_feature_idx": top1_idx,
+            "top1_feature_name": top1_name,
+            "top1_split_share": top1_share,
+            "split_hhi": hhi,
+            "effective_split_features": effective_features,
+        }
 
     def staged_predict(self, X: np.ndarray) -> np.ndarray:
         """Return cumulative predictions of shape ``(n_estimators, n_samples)``."""
@@ -613,6 +709,9 @@ class GradientBoostedTreesRegressor:
                 "min_samples_split": int(self.min_samples_split),
                 "min_samples_leaf": int(self.min_samples_leaf),
                 "reg_lambda": float(self.reg_lambda),
+                "subsample": float(self.subsample),
+                "colsample_bytree": float(self.colsample_bytree),
+                "random_state": None if self.random_state is None else int(self.random_state),
             },
             "init_prediction": float(self.init_prediction_),
             "trees": self.trees_,
@@ -620,6 +719,7 @@ class GradientBoostedTreesRegressor:
                 "train_mse_history": [float(v) for v in self.train_mse_history_],
                 "train_rmse_history": [float(np.sqrt(v)) for v in self.train_mse_history_],
                 "feature_importances": [float(v) for v in self.feature_importances_.tolist()],
+                "split_feature_counts": [int(v) for v in self.split_feature_counts_.tolist()],
             },
         }
 
@@ -627,6 +727,7 @@ class GradientBoostedTreesRegressor:
     def from_dict(cls, payload: dict[str, Any]) -> GradientBoostedTreesRegressor:
         """Reconstruct a fitted GBDT estimator from serialized dict."""
         params = payload["params"]
+        raw_rs = params.get("random_state", None)
         obj = cls(
             n_estimators=int(params["n_estimators"]),
             learning_rate=float(params["learning_rate"]),
@@ -634,12 +735,27 @@ class GradientBoostedTreesRegressor:
             min_samples_split=int(params["min_samples_split"]),
             min_samples_leaf=int(params["min_samples_leaf"]),
             reg_lambda=float(params.get("reg_lambda", 0.0)),
+            subsample=float(params.get("subsample", 1.0)),
+            colsample_bytree=float(params.get("colsample_bytree", 1.0)),
+            random_state=None if raw_rs is None else int(raw_rs),
         )
         obj.init_prediction_ = float(payload["init_prediction"])
         obj.trees_ = list(payload["trees"])
         diag = payload.get("diagnostics", {})
         obj.train_mse_history_ = [float(v) for v in diag.get("train_mse_history", [])]
         obj.feature_importances_ = np.asarray(diag.get("feature_importances", []), dtype=np.float64)
+        if "split_feature_counts" in diag:
+            obj.split_feature_counts_ = np.asarray(diag["split_feature_counts"], dtype=np.int64)
+        else:
+            raw_counts: dict[int, int] = {}
+            for tree in obj.trees_:
+                _count_tree_splits(tree, raw_counts)
+            p = max(len(obj.feature_importances_), (max(raw_counts) + 1) if raw_counts else 0)
+            counts = np.zeros(p, dtype=np.int64)
+            for fidx, cnt in raw_counts.items():
+                if fidx < p:
+                    counts[fidx] = cnt
+            obj.split_feature_counts_ = counts
         obj.is_fitted_ = True
         return obj
 
@@ -650,11 +766,7 @@ class TrainedModelBundle:
 
     name: str
     preprocessor: QuoteFeaturePreprocessor | EngineeredFeaturePreprocessor
-    estimator: (
-        GradientDescentRidgeRegressor
-        | HuberGradientDescentRegressor
-        | GradientBoostedTreesRegressor
-    )
+    estimator: Any
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def predict(self, df: pd.DataFrame) -> np.ndarray:
@@ -733,15 +845,15 @@ class TrainedModelBundle:
         est_payload = payload["estimator"]
         model_type = est_payload["model_type"]
         if model_type == "gd_ridge":
-            estimator: (
-                GradientDescentRidgeRegressor
-                | HuberGradientDescentRegressor
-                | GradientBoostedTreesRegressor
-            ) = GradientDescentRidgeRegressor.from_dict(est_payload)
+            estimator: Any = GradientDescentRidgeRegressor.from_dict(est_payload)
         elif model_type == "huber_gd":
             estimator = HuberGradientDescentRegressor.from_dict(est_payload)
         elif model_type == "gbdt":
             estimator = GradientBoostedTreesRegressor.from_dict(est_payload)
+        elif model_type in {"mlp", "linear_residual_gbdt", "stacked_ensemble"}:
+            from src.advanced_models import deserialize_advanced_estimator
+
+            estimator = deserialize_advanced_estimator(est_payload)
         else:
             raise ValueError(f"Unsupported model_type in artifact: {model_type!r}")
         return cls(
