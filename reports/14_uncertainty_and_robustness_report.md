@@ -1,8 +1,8 @@
 # Week 5 — Uncertainty Estimation & Robustness Testing Report
 
-**Bottom Line for Simone (Product Manager):** Wrapping our promoted pricing model in a group-aware adaptive conformal layer gives pricing reps reliable 90% rate bands (`92.1%` actual coverage on held-out loads, sharpening advance-booked quotes by `24.6%` while raising `Intermodal` coverage from `80.0%` to `88.0%`), and pairing it with online recalibration plus a `6.5%` escalation rule protects quotes during sudden market spikes and extreme data-entry errors.
+**Bottom Line for Simone (Product Manager):** Wrapping our Week 4 pricing model in a group-aware adaptive conformal layer gives pricing reps reliable 90% rate bands (`92.1%` actual coverage on held-out loads, sharpening advance-booked quotes by `24.6%` while raising `Intermodal` coverage from `80.0%` to `88.0%`), and pairing it with online recalibration plus a `6.5%` escalation rule protects quotes during sudden market spikes and extreme data-entry errors. A simpler bounded follow-up model (`w5_latent_rate`, detailed in [Report 16](16_latent_rate_model.md)) subsequently outperformed the MLP on both quotes and intervals and prevents negative extreme-input quotes by construction.
 
-> **Update:** `w5_latent_rate` has since beaten both models below on quotes and intervals. See [report 16](16_latent_rate_model.md). The stress tests and fairness tables here still describe the MLP.
+> **Follow-up Note:** `w5_latent_rate` ([Report 16](16_latent_rate_model.md)) now leads the Week 6 holdout shortlist (`Valid RMSE = $1.6687/mi`, `90% Winkler = 6.097`, `91.2%` coverage), with `w4_mlp_tuned` and `w5_ridge_recalibrated` benchmarked beside it. The conformal comparison, stress tests, and escalation tables below document the full Week 5 evaluation on `w4_mlp_tuned` and `w5_ridge_recalibrated`.
 
 ---
 
@@ -33,17 +33,17 @@ Because Task 5.1 proved `2.18x` heteroscedasticity across predicted rate quartil
 
 | Conformal Method | 80% Cov (`Width`) | 90% Cov (`Width`) | `Intermodal` 90% Cov (`Width`) | Sparse Lanes 90% Cov (`Width`) | Spot `<48h` 90% Cov (`Width`) | Advance `>=120h` 90% Cov (`Width`) | 90% Winkler Score (↓) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| `split_global` | `81.2% ($4.27)` | `90.4% ($5.37)` | **`80.0% ($5.47)`** | `88.2% ($5.39)` | `85.2% ($5.51)` | `97.6% ($5.05)` | `6.61` |
-| `cv_global` | `85.0% ($4.58)` | `91.5% ($5.63)` | **`80.0% ($5.74)`** | `88.2% ($5.66)` | `88.1% ($5.78)` | `97.6% ($5.25)` | `6.60` |
-| `cv_adaptive` | `84.8% ($4.48)` | `91.5% ($5.54)` | `80.0% ($5.71)` | `88.2% ($5.61)` | `87.4% ($5.72)` | `97.6% ($4.97)` | `6.54` |
-| **`cv_mondrian_adaptive` ★** | **`83.5% ($4.42)`** | **`92.1% ($5.45)`** | **`88.0% ($6.80)`** | `85.3% ($5.53)` | **`92.6% ($6.31)`** | **`93.6% ($3.96)`** | **`6.35`** |
+| `split_global` | `81.2% ($4.27)` | `90.4% ($5.37)` | **`80.0% ($5.47)`** | `88.2% ($5.46)` | `85.2% ($5.52)` | `97.6% ($5.05)` | `6.61` |
+| `cv_global` | `85.0% ($4.58)` | `91.5% ($5.63)` | **`80.0% ($5.74)`** | `88.2% ($5.72)` | `88.1% ($5.81)` | `97.6% ($5.25)` | `6.60` |
+| `cv_adaptive` | `84.8% ($4.48)` | `91.5% ($5.54)` | `80.0% ($5.71)` | `88.2% ($5.67)` | `87.4% ($5.83)` | `97.6% ($4.97)` | `6.54` |
+| **`cv_mondrian_adaptive` ★** | **`83.5% ($4.42)`** | **`92.1% ($5.45)`** | **`88.0% ($6.80)`** | `85.3% ($5.50)` | **`92.6% ($6.27)`** | **`93.5% ($3.96)`** | **`6.35`** |
 
 **B. High-Power Confirmation on Train Stratified 5-Fold OOF (`n = 1,920`, `Intermodal n = 90`):**
 
 | Conformal Method | Overall 90% Cov (`Width`) | `Intermodal (n=90)` 90% Cov (`Width`) | Non-Intermodal 90% Cov | 90% Winkler Score (↓) |
 | :--- | :---: | :---: | :---: | :---: |
-| `cv_global` | `90.2% ($5.64)` | **`83.3% ($5.76)`** *(-6.7pp deficit)* | `90.6%` | `7.03` |
-| `cv_adaptive` | `90.3% ($5.54)` | `81.1% ($5.73)` *(-8.9pp deficit)* | `90.7%` | `6.94` |
+| `cv_global` | `90.2% ($5.64)` | **`83.3% ($5.76)`** *(-6.7pp deficit)* | `90.5%` | `7.03` |
+| `cv_adaptive` | `90.3% ($5.54)` | `81.1% ($5.73)` *(-8.9pp deficit)* | `90.8%` | `6.94` |
 | **`cv_mondrian_adaptive` ★** | **`90.2% ($5.42)`** | **`90.0% ($6.75)`** *(calibrated on these groups)* | **`90.2%`** | **`6.86`** |
 
 **C. Parsimonious Challenger (`w5_ridge_recalibrated`, 48 params) on Valid (`n = 480`):**
@@ -60,18 +60,18 @@ Because Task 5.1 proved `2.18x` heteroscedasticity across predicted rate quartil
 All five stress scenarios were executed on `valid (n = 480)` via `src/robustness.py` comparing `w4_mlp_tuned`, `w5_ridge_recalibrated`, and `w2_gbdt_default`:
 
 ### Scenario 1 — Unseen Lanes & Cold-Start Categories (`PASS`)
-- Replacing every origin/destination market and shipper tier with unseen values (`"Alaska_Unseen"`, `"Canada_East_Unseen"`, `"Enterprise_Platinum_Unseen"`) produced **zero NaNs/crashes** across all models; `w4_mlp_tuned` shifted by only `mean |Δŷ| = $0.171/mi` (`RMSE = $1.727/mi`, Mondrian 90% coverage **`92.1%`**). Even when `equipment_type` was simultaneously replaced with `"Tanker_Unseen"`, all predictions remained finite and well-calibrated (`RMSE = $1.737/mi`, `Cov90 = 92.5%`).
+- Replacing every origin/destination market and shipper tier with unseen values (`"Alaska_Unseen"`, `"Canada_East_Unseen"`, `"Enterprise_Platinum_Unseen"`) produced **zero NaNs/crashes** across all models; `w4_mlp_tuned` shifted by `mean |Δŷ| = $0.215/mi` (`RMSE = $1.714/mi`, Mondrian 90% coverage **`92.9%`**). Even when `equipment_type` was simultaneously replaced with `"Tanker_Unseen"`, all predictions remained finite and well-calibrated (`mean |Δŷ| = $0.275/mi`, `RMSE = $1.724/mi`, `Cov90 = 92.3%`).
 
 ### Scenario 2 — Progressive Missingness Corruption & Zero-Fill Guard Proof (`PASS WITH EXPECTED SIGNAL LOSS`)
 
 | Missingness Corruption Scenario (`valid n = 480`) | Point RMSE (`Δ vs Base`) | Point `R²` | Mondrian Cov90 (`Width`) | Global Cov90 (`Width`) |
 | :--- | :---: | :---: | :---: | :---: |
 | Baseline (observed missingness) | `$1.690 (+0.000)` | `+0.527` | `92.1% ($5.45)` | `91.5% ($5.63)` |
-| Drop `origin_market` + `destination_market` (100% NaN) | `$1.727 (+0.037)` | `+0.506` | **`92.1% ($5.53)`** | `92.5% ($5.63)` |
-| Drop `lane_distance_miles` (100% NaN) | `$1.921 (+0.231)` | `+0.389` | `87.5% ($5.47)` | `86.7% ($5.63)` |
-| Drop `hours_to_pickup` (100% NaN) | `$2.336 (+0.646)` | `+0.097` | **`81.5% ($6.17)`** | `77.5% ($5.63)` |
-| Drop `hours_to_pickup` + `lane_distance_miles` | `$2.504 (+0.814)` | `-0.037` | **`81.0% ($6.19)`** | `78.1% ($5.63)` |
-| Drop 4 quote columns (`hours + dist + markets`) | `$2.470 (+0.780)` | `-0.010` | **`82.3% ($6.25)`** | `76.5% ($5.63)` |
+| Drop `origin_market` + `destination_market` (100% NaN) | `$1.727 (+0.037)` | `+0.506` | **`92.1% ($5.53)`** | `92.5% ($5.71)` |
+| Drop `lane_distance_miles` (100% NaN) | `$1.921 (+0.231)` | `+0.389` | `87.5% ($5.47)` | `86.7% ($5.65)` |
+| Drop `hours_to_pickup` (100% NaN) | `$2.336 (+0.646)` | `+0.097` | **`81.5% ($6.17)`** | `77.5% ($5.78)` |
+| Drop `hours_to_pickup` + `lane_distance_miles` | `$2.504 (+0.814)` | `-0.037` | **`81.0% ($6.19)`** | `78.1% ($5.81)` |
+| Drop 4 quote columns (`hours + dist + markets`) | `$2.470 (+0.780)` | `-0.010` | **`82.3% ($6.25)`** | `76.5% ($5.81)` |
 
 - **Zero-Fill Prohibition Proof:** Masking `hours_to_pickup` to `NaN` on all `124` Advance (`>=120h`) valid loads shifts mean prediction from `$2.59/mi` to `$4.09/mi` (matching the empirical Standard average), whereas naive `0.0` imputation spikes predictions to **`$7.90/mi`** — our missingness architecture prevents a **`+$3.81/mi` catastrophic quoting failure**!
 - **Adaptive Width Response:** When `hours_to_pickup` disappears, Mondrian Adaptive automatically widens intervals from `$5.45` to `$6.17–$6.25/mi`, retaining `+4.0 to +5.8pp` higher 90% coverage than constant-width Global Conformal (`82.3%` vs. `76.5%`). Because losing both `hours_to_pickup` and `lane_distance_miles` collapses `R²` below `0`, any quote missing **both** core numerical fields must be hard-escalated.
@@ -98,9 +98,9 @@ All five stress scenarios were executed on `valid (n = 480)` via `src/robustness
 
 | Market Shock Scenario (`valid` chronological stream, `n = 480`) | Point RMSE (`Bias`) | Static Conformal Cov90 (`Width`) | Online ACI Cov90 Overall (`Late Stabilized`) | Online ACI Mean Width |
 | :--- | :---: | :---: | :---: | :---: |
-| **Shock A:** `+25%` Spot Surge (`hours < 48h`) | `$2.07 (-$0.47)` | **`83.3%`** *(-6.7pp collapse)* (`$5.50`) | **`90.0%` (`90.4%` late)** | `$6.37` |
-| **Shock B:** `+$1.20/mi` Uniform Fuel/Capacity Shock | `$2.05 (-$1.16)` | **`81.7%`** *(-8.3pp collapse)* (`$5.50`) | **`89.6%` (`90.0%` late)** | `$6.68` |
-| **Shock C:** `3x` Volume Shift to Spot & `Intermodal` (no concept drift) | `$1.85` | Global: `87.9%` (`$5.67`) | **Mondrian Adaptive: `88.8%`** (`$5.89`) | `$5.89` |
+| **Shock A:** `+25%` Spot Surge (`hours < 48h`) | `$2.07 (-$0.40)` | **`83.3%`** *(-6.7pp collapse)* (`$5.54`) | **`90.0%` (`90.4%` late)** | `$6.70` |
+| **Shock B:** `+$1.20/mi` Uniform Fuel/Capacity Shock | `$2.05 (-$1.16)` | **`81.7%`** *(-8.3pp collapse)* (`$5.54`) | **`89.6%` (`90.0%` late)** | `$6.67` |
+| **Shock C:** `3x` Volume Shift to Spot & `Intermodal` (no concept drift) | `$1.91` | Global: `87.9%` (`$5.70`) | **Mondrian Adaptive: `88.8%`** (`$5.79`) | `$5.79` |
 
 Static conformal intervals rely on exchangeability and drop to `81.7%–83.3%` during active rate shocks. Enabling **Online Adaptive Conformal Inference (ACI, `gamma = 0.05`, rolling `120`-load window)** in `src/uncertainty.py` automatically widens intervals as misses accumulate and restores exact **`90.0%–90.4%`** coverage in the second half of the shock stream without retraining the base model.
 
@@ -124,4 +124,4 @@ Static conformal intervals rely on exchangeability and drop to `81.7%–83.3%` d
 | **Tier 3a:** Tier 2 + 90% Width `> $6.5/mi` | `37 (7.7%)` | `92.3%` | `$1.652 (+0.549)` | `92.1%` | `$2.092` |
 | **Tier 3b:** Tier 2 + 90% Width `> $6.0/mi` | `196 (40.8%)` | `59.2%` | `$1.455 (+0.434)` | `93.3%` | `$1.982` |
 
-**Deployment Recommendation:** Ship **Tier 2** (`w4_mlp_tuned` + `w5_conformal_mlp_v1.json` + input range bounds + Online ACI monitoring). Escalating just `6.5%` of volume (`<2h` urgent, `>=3` missing, out-of-range OOD inputs, and `Intermodal`) isolates the `$2.135/mi` high-error tail while delivering `$1.655/mi` RMSE (`R² = +0.546`) and `92.2%` 90% interval coverage across `93.5%` of brokerage loads.
+**Deployment Recommendation:** Ship **Tier 2** escalation (`6.5%` of volume: `<2h` urgent, `>=3` missing or dual-core missing, out-of-range OOD inputs, and `Intermodal`), hard input range bounds, and Online ACI monitoring. For `w4_mlp_tuned + w5_conformal_mlp_v1.json`, Tier 2 isolates the `$2.135/mi` high-error tail while delivering `$1.655/mi` RMSE (`R² = +0.546`) and `92.2%` 90% interval coverage across `93.5%` of loads. Following the post-build analysis in [Report 16](16_latent_rate_model.md), promote the 5-parameter bounded **`w5_latent_rate`** (`Valid RMSE = $1.6687/mi`, `90% Winkler = 6.097`, bounded against negative OOD extrapolation by construction) as the lead candidate for Week 6 final holdout evaluation alongside `w4_mlp_tuned`, `w5_ridge_recalibrated`, and the Naive Mean/Median baselines.

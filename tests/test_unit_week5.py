@@ -58,6 +58,8 @@ class TestWeek5GovernanceAndData(unittest.TestCase):
             REPO_ROOT / "src" / "uncertainty.py",
             REPO_ROOT / "src" / "robustness.py",
             REPO_ROOT / "src" / "evaluate_week5.py",
+            REPO_ROOT / "src" / "latent_rate.py",
+            REPO_ROOT / "src" / "evaluate_week5_latent.py",
         ]
         for path in w5_files:
             source = path.read_text(encoding="utf-8")
