@@ -1,8 +1,8 @@
-# Freight Load Pricing — Weeks 1–4 Deliverables
+# Freight Load Pricing — Weeks 1–5 Deliverables
 
 Predicting the final contracted rate per mile (`agreed_rate_per_mile`, in **USD per mile** net of platform fee) for a freight load *before* it is posted to the carrier marketplace, from historical load booking records.
 
-**Status: Week 1 complete (Problem Framing & Data Audit, EDA, Heuristic Baseline), Week 2 complete (Modeling Approach & Time-Aware CV Design, Gradient Descent Ridge & GBDT Training + Artifacts, Validation Error Analysis), Week 3 complete (Feature Engineering Scoping & Backlog, Enriched Feature Construction & Model Retraining, Triangulated Feature Importance & 7-Gate Leakage Audit), and Week 4 complete (Advanced Architecture Scoping, Pure-NumPy Stochastic GBDT / Tabular MLP / Ridge+GBDT Hybrid / Zero-Leakage OOF Stacker Training & Tuning, and 10-Model Head-to-Head Selection Decision).**
+**Status: Weeks 1–4 complete on initial v1 export (preserved untouched in `artifacts/models/`), and Week 5 complete on the corrected v2 rate export (`freight_load_pricing_train.csv` MD5 `7d75089eedfb8f2a0028dc20d4ea62e9`): unmodified Week 4 10-model re-run + Naive Mean/Median baselines, lead-time hypothesis verification, 7-gate leakage audit, pure-NumPy Mondrian Adaptive Conformal prediction intervals (80% & 90%), 5-scenario OOD & Online ACI market-spike stress tests, and segment fairness audit (`Intermodal`, geographic markets, shipper tiers, lane sparsity). Final Week 6 holdout remains programmatically sealed.**
 
 ## Deliverables Index
 
@@ -38,6 +38,15 @@ Predicting the final contracted rate per mile (`agreed_rate_per_mile`, in **USD 
 | **2. Build — Advanced Model Training & Tuning** | `reports/11_advanced_model_training_and_tuning.md`, `notebooks/04_advanced_modeling_and_selection.ipynb` *(executed)* | `src/advanced_models.py`, `src/train_week4.py`, `artifacts/models/w4_gbdt_tuned_v1.json`, `artifacts/models/w4_mlp_tuned_v1.json`, `artifacts/models/w4_ridge_gbdt_hybrid_v1.json`, `artifacts/models/w4_stacked_ensemble_v1.json`, `artifacts/models/week4_tuning_summary.json` |
 | **3. Reflect — Model Selection Decision** | `reports/12_model_selection_decision.md` *(with 4 figures under `reports/figures/`)* | `src/evaluate_week4.py`, `artifacts/models/week4_selection_summary.json`, `tests/test_unit_week4.py` |
 
+### Week 5 — Robustness, Uncertainty & Fairness (Corrected v2 Dataset)
+
+| Week 5 Task | Primary Submission Deliverable | Supporting Code & Artifacts |
+|---|---|---|
+| **1. Research — Edge-Case & Sparse-Lane Scoping** | `reports/13_edge_case_and_sparse_lane_scoping.md` | `src/robustness.py`, `artifacts/models/week5/w4_rerun/week4_selection_summary.json` |
+| **2. Build — Uncertainty Estimation & Robustness Testing** | `reports/14_uncertainty_and_robustness_report.md`, `notebooks/05_robustness_uncertainty_and_fairness.ipynb` *(executed)* | `src/uncertainty.py`, `src/robustness.py`, `src/evaluate_week5.py`, `artifacts/models/week5/w5_conformal_mlp_v1.json`, `artifacts/models/week5/w5_conformal_ridge_v1.json`, `artifacts/models/week5/w5_ridge_recalibrated_v1.json`, `tests/test_unit_week5.py` |
+| **3. Reflect — Trust & Fairness Audit** | `reports/15_trust_and_fairness_audit.md` *(with 4 figures under `reports/figures/`)* | `src/robustness.py`, `src/evaluate_week5.py`, `artifacts/models/week5/week5_comprehensive_summary.json` |
+| **4. Follow-up — Latent Rate Model (lead candidate for Week 6)** | `reports/16_latent_rate_model.md` | `src/latent_rate.py`, `src/evaluate_week5_latent.py`, `artifacts/models/week5/w5_latent_rate_v1.json`, `artifacts/models/week5/week5_latent_summary.json`, `tests/test_unit_week5_latent.py` |
+
 ## Repository Layout
 
 ```text
@@ -53,12 +62,18 @@ reports/09_feature_importance_and_leakage_audit.md  Week 3 Task 3: Triangulated 
 reports/10_advanced_architecture_scoping.md      Week 4 Task 1: GBDT collapse post-mortem, residual audit & pre-registered experiment plan
 reports/11_advanced_model_training_and_tuning.md Week 4 Task 2: 49-config train-only HP search across 4 pure-NumPy advanced families
 reports/12_model_selection_decision.md           Week 4 Task 3: 10-model head-to-head selection memo, bootstrap MDE & Pareto audit
+reports/13_edge_case_and_sparse_lane_scoping.md  Week 5 Task 1: v2 re-run reversal, lead-time verification & high-risk segment scoping
+reports/14_uncertainty_and_robustness_report.md  Week 5 Task 2: Conformal intervals (80%/90%), 5 OOD/spike stress tests & Online ACI
+reports/15_trust_and_fairness_audit.md           Week 5 Task 3: Segment fairness audit (Intermodal, regions, shipper tiers) & mitigations
+reports/16_latent_rate_model.md                  Week 5 follow-up: latent rate model vs MLP and Ridge, quotes & intervals
 reports/figures/w2_*.png                         Week 2 supporting CVD-safe error-analysis charts
 reports/figures/w3_*.png                         Week 3 supporting CVD-safe ablation, importance & leakage-audit charts
 reports/figures/w4_*.png                         Week 4 supporting CVD-safe collapse, MLP/stacking, bootstrap CI & Pareto charts
+reports/figures/w5_*.png                         Week 5 supporting CVD-safe v2 re-run, conformal intervals, stress-test & fairness charts
 notebooks/02_baseline_modeling_and_error_analysis.ipynb  Week 2 executed training, CV & error-analysis notebook
 notebooks/03_feature_engineering_and_leakage_audit.ipynb  Week 3 executed feature engineering, retraining & leakage-audit notebook
 notebooks/04_advanced_modeling_and_selection.ipynb        Week 4 executed advanced modeling, tuning & selection notebook
+notebooks/05_robustness_uncertainty_and_fairness.ipynb    Week 5 executed robustness, uncertainty & fairness notebook
 artifacts/models/gd_ridge_v1.json                Week 2 batch-GD Ridge model artifact (JSON, round-trip verified)
 artifacts/models/gbdt_v1.json                    Week 2 functional-GD GBDT model artifact (100 CART trees, JSON)
 artifacts/models/week2_benchmark_summary.json    Full Week 2 dual-track CV and validation metrics summary
@@ -73,6 +88,11 @@ artifacts/models/w4_ridge_gbdt_hybrid_v1.json    Week 4 Ridge+GBDT two-stage res
 artifacts/models/w4_stacked_ensemble_v1.json     Week 4 Zero-leakage simplex OOF stacked ensemble artifact (4 families, JSON)
 artifacts/models/week4_tuning_summary.json       Full Week 4 49-config train-only HP tuning leaderboard & diagnostics
 artifacts/models/week4_selection_summary.json    Full Week 4 10-model head-to-head benchmark, bootstrap MDE & 20-perm Gate 5 log
+artifacts/models/week5/w4_rerun/week4_selection_summary.json  Unmodified Week 4 10-model re-run on corrected v2 data (isolated)
+artifacts/models/week5/w5_ridge_recalibrated_v1.json          Week 5 v2-recalibrated 48-param Ridge challenger artifact (l2=0.10, JSON)
+artifacts/models/week5/w5_conformal_mlp_v1.json               Week 5 Mondrian Adaptive Conformal calibrator for W4 MLP champion (JSON)
+artifacts/models/week5/w5_conformal_ridge_v1.json             Week 5 Mondrian Adaptive Conformal calibrator for Recalibrated Ridge (JSON)
+artifacts/models/week5/week5_comprehensive_summary.json       Full Week 5 v2 re-run, conformal coverage, stress-test & fairness log
 src/data.py                                      Paths, column roles, loading, 80/20 split, Week 6 holdout seal
 src/checks.py                                    Data-quality audit CLI and train-split permutation checks
 src/eda.py                                       Pure numpy/pandas correlations, anomalies & deviation ranking
@@ -88,11 +108,18 @@ src/train_week4.py                               Week 4 49-config train-only HP 
 src/error_analysis.py                            Week 2 validation error slicing (lane, load type, lead time) & chart generator
 src/feature_audit.py                             Week 3 importance triangulation, 7-gate leakage audit & chart generator
 src/evaluate_week4.py                            Week 4 10-model head-to-head selection, power MDE, 20-perm Gate 5 & chart generator
+src/uncertainty.py                               Week 5 pure-NumPy conformal intervals (Global, Adaptive, Mondrian), Online ACI & abstention
+src/robustness.py                                Week 5 sparse-lane scoping, lead-time ablation, 5 OOD/spike stress tests & fairness audit
+src/evaluate_week5.py                            Week 5 master CLI: v2 check, W4 re-run + baselines, conformal intervals, stress & figures
+src/latent_rate.py                               Week 5 bounded logit-normal rate model: quotes, quantiles & calibrated intervals
+src/evaluate_week5_latent.py                     Week 5 latent model CLI: form selection, MLP/Ridge comparison, bootstrap & figure
 src/plotstyle.py                                 Shared CVD-safe matplotlib theme
 tests/test_unit_repo.py                          Week 1 unit test suite for data, checks, EDA, and baseline modules
 tests/test_unit_week2.py                         Week 2 unit test suite for features, CV, GD models, training & error analysis
 tests/test_unit_week3.py                         Week 3 unit test suite for engineered features, numeric CV, Huber/GBDT & audit
 tests/test_unit_week4.py                         Week 4 unit test suite for MLP gradcheck, stochastic GBDT, hybrid, stacker & audit
+tests/test_unit_week5.py                         Week 5 unit test suite for v2 MD5, AST purity, conformal math, OOD monotonicity & ACI
+tests/test_unit_week5_latent.py                  Week 5 unit test suite for the latent rate model
 requirements.txt                                 Pinned Python dependencies
 ```
 
@@ -148,8 +175,17 @@ pip install -r requirements.txt
 # Week 4 Notebook: Execute advanced modeling & selection notebook end-to-end in place
 .venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/04_advanced_modeling_and_selection.ipynb
 
+# Week 5 Full Pipeline: Verify v2 MD5, re-run W4 comparison + baselines, fit conformal intervals, run stress/fairness & figures
+.venv/bin/python -m src.evaluate_week5
+
+# Week 5 Latent Rate Model: Fit, calibrate & compare with the MLP and Ridge (run after src.evaluate_week5)
+.venv/bin/python -m src.evaluate_week5_latent
+
+# Week 5 Notebook: Execute robustness, uncertainty & fairness notebook end-to-end in place
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/05_robustness_uncertainty_and_fairness.ipynb
+
 # Run all unit and end-to-end verification suites
-.venv/bin/python -m unittest tests/test_unit_repo.py tests/test_unit_week2.py tests/test_unit_week3.py tests/test_unit_week4.py
+.venv/bin/python -m unittest tests/test_unit_repo.py tests/test_unit_week2.py tests/test_unit_week3.py tests/test_unit_week4.py tests/test_unit_week5.py tests/test_unit_week5_latent.py
 .venv/bin/python -m unittest discover -s tests/e2e -p "test_*.py"
 ```
 
@@ -195,6 +231,10 @@ Primary metrics: **RMSE (`USD/mile`)**, **MAE (`USD/mile`)**, **`R^2`**, **`P90 
 | **W4 Zero-Leakage OOF Stacked Ensemble — 4 Families (`src/advanced_models.py`)** | 2.4527 | **479** | 2.1387 | 2.4953 | +0.0026 | 3.7628 | +0.0155 | 76.41% | 3.0554 |
 
 Full Week 1 baseline scorecard is in `reports/03_heuristic_baseline_scorecard.md`. Week 2 modeling design, CV tables, and error breakdowns are in `reports/04_modeling_approach_and_cv_design.md`, `reports/05_model_training_and_benchmark.md`, and `reports/06_error_analysis_initial_models.md`. Week 3 feature backlog, retraining benchmark, triangulated feature importance, and 7-gate leakage audit log are in `reports/07_feature_engineering_scoping.md`, `reports/08_feature_construction_and_retraining.md`, and `reports/09_feature_importance_and_leakage_audit.md`. Week 4 architecture scoping, 49-config systematic tuning, and 10-model head-to-head selection decision are in `reports/10_advanced_architecture_scoping.md`, `reports/11_advanced_model_training_and_tuning.md`, and `reports/12_model_selection_decision.md`.
+
+## Week 5 Summary on Corrected v2 Export (`n_train = 1,920`, `n_valid = 480`, Holdout Sealed)
+
+On the corrected v2 rate export (`freight_load_pricing_train.csv` MD5 `7d75089eedfb8f2a0028dc20d4ea62e9`), re-running our unmodified Week 4 10-model pipeline overturns Week 4's null-signal conclusion: **`w4_mlp_tuned` wins promotion (`Valid RMSE = $1.6900/mi`, `R² = +0.5275`, `-31.3%` vs. Naive Mean `$2.4586/mi` and `-33.1%` vs. Naive Median `$2.5260/mi`, `P = 100.0%`)**, and the lead-time hypothesis holds strongly (`hours_to_pickup` Spearman `-0.6469, p = 0.0005`; engineered lead-time features beat raw features at `P = 99.9%` in Ridge and `P = 94.1%` in MLP). Wrapping `w4_mlp_tuned` in **`cv_mondrian_adaptive`** conformal intervals achieves **`83.5%` (80% target) / `92.1%` (90% target)** empirical coverage overall (`$5.45/mi` mean width, Winkler `6.35`), closes `Intermodal` under-coverage (`83.3% -> 90.0%` OOF; `80.0% -> 88.0%` Valid), sharpens advance-booked bands by `24.6%`, and pairs with Online ACI recovery (`90.0%–90.4%` under market shocks) and Tier 2 escalation (`6.5%` escalated, `$1.655/mi` auto-quoted RMSE). Full Week 5 deliverables are in `reports/13_edge_case_and_sparse_lane_scoping.md`, `reports/14_uncertainty_and_robustness_report.md`, and `reports/15_trust_and_fairness_audit.md`.
 
 ## Open Questions for the Mentor
 

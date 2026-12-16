@@ -1,0 +1,602 @@
+{
+  "schema_version": "week3-audit-v1",
+  "champion_model": "w3_gd_ridge_enriched_v1",
+  "model_native_importance": {
+    "w3_gd_ridge_top_weights": [
+      {
+        "feature": "hours_to_pickup",
+        "weight": -0.2870343594803664,
+        "abs_weight": 0.2870343594803664,
+        "is_engineered": false
+      },
+      {
+        "feature": "eng__log1p_hours_to_pickup",
+        "weight": -0.2432351236646888,
+        "abs_weight": 0.2432351236646888,
+        "is_engineered": true
+      },
+      {
+        "feature": "lane_distance_miles",
+        "weight": -0.23415591759260346,
+        "abs_weight": 0.23415591759260346,
+        "is_engineered": false
+      },
+      {
+        "feature": "eng__inv_hours_plus2",
+        "weight": 0.13411682412775183,
+        "abs_weight": 0.13411682412775183,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__is_spot_lt_48h",
+        "weight": 0.1003141719711078,
+        "abs_weight": 0.1003141719711078,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__is_short_lt_24h",
+        "weight": 0.04722693760167015,
+        "abs_weight": 0.04722693760167015,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__is_tight_lt_12h",
+        "weight": 0.02460785763077141,
+        "abs_weight": 0.02460785763077141,
+        "is_engineered": true
+      },
+      {
+        "feature": "load_weight_lbs",
+        "weight": -0.013924251785978647,
+        "abs_weight": 0.013924251785978647,
+        "is_engineered": false
+      },
+      {
+        "feature": "equipment_type=Intermodal",
+        "weight": 0.008730321728845495,
+        "abs_weight": 0.008730321728845495,
+        "is_engineered": false
+      },
+      {
+        "feature": "equipment_type=Flatbed",
+        "weight": -0.008011477239889124,
+        "abs_weight": 0.008011477239889124,
+        "is_engineered": false
+      },
+      {
+        "feature": "destination_market=Southeast",
+        "weight": -0.007609676036092721,
+        "abs_weight": 0.007609676036092721,
+        "is_engineered": false
+      },
+      {
+        "feature": "day_of_week_posted=Monday",
+        "weight": 0.006529893701639379,
+        "abs_weight": 0.006529893701639379,
+        "is_engineered": false
+      },
+      {
+        "feature": "day_of_week_posted=Sunday",
+        "weight": -0.006074824055603718,
+        "abs_weight": 0.006074824055603718,
+        "is_engineered": false
+      },
+      {
+        "feature": "shipper_tier=Enterprise",
+        "weight": -0.00579661801835025,
+        "abs_weight": 0.00579661801835025,
+        "is_engineered": false
+      },
+      {
+        "feature": "equipment_type=Reefer",
+        "weight": -0.005543722354740183,
+        "abs_weight": 0.005543722354740183,
+        "is_engineered": false
+      },
+      {
+        "feature": "origin_market=<missing>",
+        "weight": 0.005450834142731087,
+        "abs_weight": 0.005450834142731087,
+        "is_engineered": false
+      },
+      {
+        "feature": "shipper_tier=Mid-Market",
+        "weight": 0.005350000218241473,
+        "abs_weight": 0.005350000218241473,
+        "is_engineered": false
+      },
+      {
+        "feature": "equipment_type=Step Deck",
+        "weight": 0.004909556060182454,
+        "abs_weight": 0.004909556060182454,
+        "is_engineered": false
+      },
+      {
+        "feature": "destination_market=Midwest",
+        "weight": 0.0043547135058526094,
+        "abs_weight": 0.0043547135058526094,
+        "is_engineered": false
+      },
+      {
+        "feature": "eng__any_market_missing",
+        "weight": 0.0040900872017695395,
+        "abs_weight": 0.0040900872017695395,
+        "is_engineered": true
+      }
+    ],
+    "w3_gd_ridge_engineered_weights": [
+      {
+        "feature": "eng__log1p_hours_to_pickup",
+        "weight": -0.2432351236646888,
+        "abs_weight": 0.2432351236646888,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__inv_hours_plus2",
+        "weight": 0.13411682412775183,
+        "abs_weight": 0.13411682412775183,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__is_spot_lt_48h",
+        "weight": 0.1003141719711078,
+        "abs_weight": 0.1003141719711078,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__is_short_lt_24h",
+        "weight": 0.04722693760167015,
+        "abs_weight": 0.04722693760167015,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__is_tight_lt_12h",
+        "weight": 0.02460785763077141,
+        "abs_weight": 0.02460785763077141,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__any_market_missing",
+        "weight": 0.0040900872017695395,
+        "abs_weight": 0.0040900872017695395,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__missing_feature_count",
+        "weight": -0.0023890182962963444,
+        "abs_weight": 0.0023890182962963444,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__is_urgent_lt_2h",
+        "weight": 0.00019565681526763153,
+        "abs_weight": 0.00019565681526763153,
+        "is_engineered": true
+      }
+    ],
+    "w3_huber_gd_top_weights": [
+      {
+        "feature": "hours_to_pickup",
+        "weight": -0.31445293732582535,
+        "abs_weight": 0.31445293732582535,
+        "is_engineered": false
+      },
+      {
+        "feature": "eng__log1p_hours_to_pickup",
+        "weight": -0.26681875729211085,
+        "abs_weight": 0.26681875729211085,
+        "is_engineered": true
+      },
+      {
+        "feature": "lane_distance_miles",
+        "weight": -0.2549074171748187,
+        "abs_weight": 0.2549074171748187,
+        "is_engineered": false
+      },
+      {
+        "feature": "eng__inv_hours_plus2",
+        "weight": 0.14975932799991507,
+        "abs_weight": 0.14975932799991507,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__is_spot_lt_48h",
+        "weight": 0.10654705140563339,
+        "abs_weight": 0.10654705140563339,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__is_short_lt_24h",
+        "weight": 0.052968209766822025,
+        "abs_weight": 0.052968209766822025,
+        "is_engineered": true
+      },
+      {
+        "feature": "eng__is_tight_lt_12h",
+        "weight": 0.02776720732273425,
+        "abs_weight": 0.02776720732273425,
+        "is_engineered": true
+      },
+      {
+        "feature": "load_weight_lbs",
+        "weight": -0.01460600235455176,
+        "abs_weight": 0.01460600235455176,
+        "is_engineered": false
+      },
+      {
+        "feature": "destination_market=Southeast",
+        "weight": -0.010839005376054669,
+        "abs_weight": 0.010839005376054669,
+        "is_engineered": false
+      },
+      {
+        "feature": "equipment_type=Intermodal",
+        "weight": 0.00889230613639737,
+        "abs_weight": 0.00889230613639737,
+        "is_engineered": false
+      },
+      {
+        "feature": "equipment_type=Reefer",
+        "weight": -0.00779645971406571,
+        "abs_weight": 0.00779645971406571,
+        "is_engineered": false
+      },
+      {
+        "feature": "origin_market=<missing>",
+        "weight": 0.006905294778280496,
+        "abs_weight": 0.006905294778280496,
+        "is_engineered": false
+      },
+      {
+        "feature": "equipment_type=Flatbed",
+        "weight": -0.006527932751702297,
+        "abs_weight": 0.006527932751702297,
+        "is_engineered": false
+      },
+      {
+        "feature": "day_of_week_posted=Sunday",
+        "weight": -0.006390312644476299,
+        "abs_weight": 0.006390312644476299,
+        "is_engineered": false
+      },
+      {
+        "feature": "destination_market=Midwest",
+        "weight": 0.005833762190330989,
+        "abs_weight": 0.005833762190330989,
+        "is_engineered": false
+      }
+    ],
+    "w3_gbdt_top_gains": [
+      {
+        "feature": "hours_to_pickup",
+        "gain_share": 0.6968332679781332,
+        "is_engineered": false
+      },
+      {
+        "feature": "eng__inv_hours_plus2",
+        "gain_share": 0.3031667320218668,
+        "is_engineered": true
+      }
+    ],
+    "w3_gbdt_engineered_gain_share_total": 0.3031667320218668
+  },
+  "oof_expanding_permutation_importance": {
+    "n_oof_rows": 1248,
+    "n_repeats": 20,
+    "base_oof_rmse": 2.033918498200632,
+    "base_oof_mae": 1.7336393727993282,
+    "grouped_importance": [
+      {
+        "group": "lead_time_family (raw + eng)",
+        "delta_rmse_mean": 0.42246661848369466,
+        "delta_rmse_std": 0.02098518928519934,
+        "delta_mae_mean": 0.3465495558773273,
+        "delta_mae_std": 0.02046300715861278
+      },
+      {
+        "group": "lane_distance_miles",
+        "delta_rmse_mean": 0.10561624226183353,
+        "delta_rmse_std": 0.006434184519861394,
+        "delta_mae_mean": 0.08663469959669594,
+        "delta_mae_std": 0.005519069669903739
+      },
+      {
+        "group": "load_weight_lbs",
+        "delta_rmse_mean": 0.0002704035369820668,
+        "delta_rmse_std": 0.00037561958486231455,
+        "delta_mae_mean": 3.672070285685169e-05,
+        "delta_mae_std": 0.0003694782600550681
+      },
+      {
+        "group": "day_of_week_posted",
+        "delta_rmse_mean": 9.525468612063826e-05,
+        "delta_rmse_std": 0.00010982090220679249,
+        "delta_mae_mean": 8.114082475035866e-05,
+        "delta_mae_std": 8.646149047276838e-05
+      },
+      {
+        "group": "destination_market",
+        "delta_rmse_mean": 1.615538649371029e-05,
+        "delta_rmse_std": 0.00010822389982127108,
+        "delta_mae_mean": -2.92098772396443e-05,
+        "delta_mae_std": 0.00011930027026635378
+      },
+      {
+        "group": "origin_market",
+        "delta_rmse_mean": -4.7956728645526246e-05,
+        "delta_rmse_std": 6.626032221033741e-05,
+        "delta_mae_mean": 3.6886950783410198e-06,
+        "delta_mae_std": 7.09996177527362e-05
+      },
+      {
+        "group": "shipper_tier",
+        "delta_rmse_mean": -4.823396593014451e-05,
+        "delta_rmse_std": 0.000122119705435453,
+        "delta_mae_mean": -0.00017818994399106946,
+        "delta_mae_std": 8.976653098633451e-05
+      },
+      {
+        "group": "equipment_type",
+        "delta_rmse_mean": -6.707525387765756e-05,
+        "delta_rmse_std": 0.0003262910841208788,
+        "delta_mae_mean": -0.0001479440734501347,
+        "delta_mae_std": 0.00034827307517281905
+      },
+      {
+        "group": "quote_quality (missingness)",
+        "delta_rmse_mean": -8.084086301720638e-05,
+        "delta_rmse_std": 0.00010000458968077243,
+        "delta_mae_mean": -0.00010425091775904117,
+        "delta_mae_std": 9.415698375252764e-05
+      }
+    ],
+    "engineered_feature_importance": [
+      {
+        "feature": "eng__log1p_hours_to_pickup",
+        "delta_rmse_mean": 0.11536278640609712,
+        "delta_rmse_std": 0.006565341643650444,
+        "delta_mae_mean": 0.1043163328525322,
+        "delta_mae_std": 0.0055318141985682
+      },
+      {
+        "feature": "eng__inv_hours_plus2",
+        "delta_rmse_mean": 0.033787177470218685,
+        "delta_rmse_std": 0.002600845516872039,
+        "delta_mae_mean": 0.033376700257644124,
+        "delta_mae_std": 0.002488395212721534
+      },
+      {
+        "feature": "eng__is_spot_lt_48h",
+        "delta_rmse_mean": 0.01640206450813626,
+        "delta_rmse_std": 0.0012867736500943438,
+        "delta_mae_mean": 0.015213356741407048,
+        "delta_mae_std": 0.0013125960302047027
+      },
+      {
+        "feature": "eng__is_short_lt_24h",
+        "delta_rmse_mean": 0.003345540120626778,
+        "delta_rmse_std": 0.0003426089533560363,
+        "delta_mae_mean": 0.003470111891792116,
+        "delta_mae_std": 0.00033883297248112326
+      },
+      {
+        "feature": "eng__is_tight_lt_12h",
+        "delta_rmse_mean": 0.000937858060930541,
+        "delta_rmse_std": 0.00010846072697673908,
+        "delta_mae_mean": 0.0009110271495668786,
+        "delta_mae_std": 0.00010225451542311257
+      },
+      {
+        "feature": "eng__any_market_missing",
+        "delta_rmse_mean": 2.8358552534091253e-05,
+        "delta_rmse_std": 2.5517062611171276e-05,
+        "delta_mae_mean": 3.490451940009187e-05,
+        "delta_mae_std": 2.328845001746269e-05
+      },
+      {
+        "feature": "eng__is_urgent_lt_2h",
+        "delta_rmse_mean": -3.3449905254556713e-07,
+        "delta_rmse_std": 5.440510915655657e-07,
+        "delta_mae_mean": 2.6676721665008785e-08,
+        "delta_mae_std": 8.242300318131532e-07
+      },
+      {
+        "feature": "eng__missing_feature_count",
+        "delta_rmse_mean": -5.765767922536469e-05,
+        "delta_rmse_std": 9.911707535612562e-05,
+        "delta_mae_mean": -6.907002914000593e-05,
+        "delta_mae_std": 0.00011870120994344726
+      }
+    ]
+  },
+  "valid_grouped_permutation_importance": [
+    {
+      "group": "lead_time_family (raw + eng)",
+      "n_cols": 8,
+      "delta_rmse_mean": 0.47028074200164693,
+      "delta_rmse_std": 0.02266025114406191,
+      "delta_mae_mean": 0.39043410628043934,
+      "delta_mae_std": 0.025600155211098482
+    },
+    {
+      "group": "lane_distance_miles",
+      "n_cols": 1,
+      "delta_rmse_mean": 0.09972244915532022,
+      "delta_rmse_std": 0.008083687330651429,
+      "delta_mae_mean": 0.06968532458015501,
+      "delta_mae_std": 0.00797556327982074
+    },
+    {
+      "group": "load_weight_lbs",
+      "n_cols": 1,
+      "delta_rmse_mean": 0.0006390151993985515,
+      "delta_rmse_std": 0.0007858291741479486,
+      "delta_mae_mean": 0.0005067619217582253,
+      "delta_mae_std": 0.0008309799434402255
+    },
+    {
+      "group": "equipment_type",
+      "n_cols": 6,
+      "delta_rmse_mean": 7.87695520660714e-05,
+      "delta_rmse_std": 0.00028826863997832955,
+      "delta_mae_mean": -0.00018741545320943853,
+      "delta_mae_std": 0.00022013049109651206
+    },
+    {
+      "group": "quote_quality (missingness)",
+      "n_cols": 4,
+      "delta_rmse_mean": 5.123414778069879e-05,
+      "delta_rmse_std": 0.00011122450940955371,
+      "delta_mae_mean": 2.2043893569645424e-05,
+      "delta_mae_std": 0.00010993544074280209
+    },
+    {
+      "group": "destination_market",
+      "n_cols": 7,
+      "delta_rmse_mean": 6.040491885217492e-06,
+      "delta_rmse_std": 0.00018064945428060506,
+      "delta_mae_mean": 3.774614563704093e-05,
+      "delta_mae_std": 0.0001949789223113772
+    },
+    {
+      "group": "origin_market",
+      "n_cols": 7,
+      "delta_rmse_mean": -5.947076094965364e-05,
+      "delta_rmse_std": 6.264996773227072e-05,
+      "delta_mae_mean": -5.479677596678112e-05,
+      "delta_mae_std": 6.23283717463836e-05
+    },
+    {
+      "group": "day_of_week_posted",
+      "n_cols": 8,
+      "delta_rmse_mean": -7.282976394642481e-05,
+      "delta_rmse_std": 0.00013152864442868704,
+      "delta_mae_mean": -0.00018351028225274124,
+      "delta_mae_std": 0.00012888614544839078
+    },
+    {
+      "group": "shipper_tier",
+      "n_cols": 5,
+      "delta_rmse_mean": -9.87666316193181e-05,
+      "delta_rmse_std": 0.00022681520557800357,
+      "delta_mae_mean": -0.00010518814204933946,
+      "delta_mae_std": 0.00019093583176595796
+    }
+  ],
+  "lane_eb_target_rejection_diagnostic": {
+    "feature": "eng__lane_eb_rate_m50",
+    "causal_eb_train_corr_with_y": -0.0020789744962608067,
+    "frozen_eb_valid_corr_with_y": -0.019456414888250822,
+    "ridge_signed_weight": -0.0012856559616005068,
+    "decision": "REJECTED_FROM_PRODUCTION",
+    "reason": "Under low between-lane signal-to-noise, causal/OOF target encoding exhibits finite-sample negative correlation with y_train and receives an economically inverted negative Ridge weight while providing near-zero out-of-sample correlation."
+  },
+  "leakage_audit": {
+    "overall_status": "PASS",
+    "n_gates_passed": 7,
+    "n_gates_total": 7,
+    "gates": [
+      {
+        "gate": 1,
+        "name": "quote_time_schema_whitelist",
+        "status": "PASS",
+        "details": {
+          "rejected_forbidden_columns": {
+            "finance_settlement_code": true,
+            "carrier_bids_received": true,
+            "agreed_rate_per_mile": true,
+            "load_id": true
+          }
+        }
+      },
+      {
+        "gate": 2,
+        "name": "inference_row_independence_and_fold_isolation",
+        "status": "PASS",
+        "details": {
+          "max_abs_diff_single_vs_perturbed_batch": 0.0
+        }
+      },
+      {
+        "gate": 3,
+        "name": "chronological_boundaries_and_causal_eb_proof",
+        "status": "PASS",
+        "details": {
+          "expanding_gap0_strict_numeric_order": true,
+          "expanding_gap10_embargo_verified": true,
+          "train_valid_load_id_overlap": 0,
+          "causal_eb_self_and_past_max_diff_on_future_y_shock": 0.0,
+          "causal_eb_future_max_diff_on_y_shock": 10.48030739673391
+        }
+      },
+      {
+        "gate": 4,
+        "name": "no_zero_fill_missing_lead_time_guard",
+        "status": "PASS",
+        "details": {
+          "nan_hours_is_urgent_lt_2h_max": 0.0,
+          "nan_hours_is_spot_lt_48h_max": 0.0,
+          "nan_hours_is_missing_indicator_min": 1.0,
+          "hours_to_pickup_train_median_used": 83.465
+        }
+      },
+      {
+        "gate": 5,
+        "name": "label_shuffle_negative_control_5_permutations",
+        "status": "PASS",
+        "details": {
+          "n_permutations": 5,
+          "shuffled_expanding_cv_r2_mean": -0.003276812529362529,
+          "shuffled_expanding_cv_r2_max": -0.0009612647737930358,
+          "shuffled_expanding_cv_rmse_mean": 2.4699260199869895,
+          "per_permutation_r2": [
+            -0.0019301299000870076,
+            -0.0034510660149725146,
+            -0.006590843528338386,
+            -0.003450758429621703,
+            -0.0009612647737930358
+          ]
+        }
+      },
+      {
+        "gate": 6,
+        "name": "red_team_leakage_detector_sensitivity",
+        "status": "PASS",
+        "details": {
+          "clean_week3_champion": {
+            "expanding_cv_rmse": 2.031276887877165,
+            "expanding_cv_r2": 0.3095143136077706,
+            "rmse_inflation_vs_clean": 0.0
+          },
+          "bug_a_naive_global_target_encoding": {
+            "expanding_cv_rmse": 2.0247576018313462,
+            "expanding_cv_r2": 0.31396647262710364,
+            "rmse_inflation_vs_clean": 0.006519286045818973
+          },
+          "bug_b_post_posting_carrier_bids": {
+            "expanding_cv_rmse": 1.9847622159908334,
+            "expanding_cv_r2": 0.3404993577911724,
+            "rmse_inflation_vs_clean": 0.04651467188633185
+          },
+          "bug_c_post_outcome_settlement_code": {
+            "expanding_cv_rmse": 1.330032562290019,
+            "expanding_cv_r2": 0.7034085845359496,
+            "rmse_inflation_vs_clean": 0.7012443255871461
+          }
+        }
+      },
+      {
+        "gate": 7,
+        "name": "holdout_seal_and_ast_dependency_purity",
+        "status": "PASS",
+        "details": {
+          "holdout_seal_exception_active": true,
+          "unauthorized_load_holdout_calls_in_src": [],
+          "forbidden_package_imports_found": [],
+          "src_files_scanned": 20
+        }
+      }
+    ]
+  },
+  "figures": []
+}

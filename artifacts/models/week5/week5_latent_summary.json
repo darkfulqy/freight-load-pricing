@@ -1,0 +1,1470 @@
+{
+  "chosen_form": "sigma",
+  "variant_expanding_cv_rmse": {
+    "none": 1.7076157910080056,
+    "sigma": 1.7071721157895343,
+    "shift_sigma": 1.7117804643225476,
+    "slope_sigma": 1.7098705132238503
+  },
+  "expanding_cv_rmse": {
+    "w4_mlp_tuned": 1.741046103381033,
+    "w5_ridge_recalibrated": 1.7207748410628134,
+    "w5_latent_rate": 1.7071721157895343
+  },
+  "conformal_levels": {
+    "0.20": 0.793463794720648,
+    "0.10": 0.9002558105486453
+  },
+  "coef": [
+    1.939286275129916,
+    -2.0352759281972177,
+    -0.7640656492953075
+  ],
+  "sigma": [
+    1.0425503690797915,
+    1.2367072261019907
+  ],
+  "bounds": [
+    0.96,
+    10.280000000000001
+  ],
+  "train_oof": {
+    "w4_mlp_tuned": {
+      "overall": {
+        "point": {
+          "n": 1920,
+          "mae": 1.4060990372385196,
+          "rmse": 1.761980137923774,
+          "r2": 0.49026312780393877,
+          "medae": 1.1998383685260103,
+          "p90_abs_err": 2.9012362433271304,
+          "bias": 0.0042762280084138,
+          "mispriced_pct": 56.822916666666664,
+          "under_quoted_pct": 26.510416666666664,
+          "over_quoted_pct": 30.312499999999996,
+          "rel_err_gt_25_pct": 58.90625000000001,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 1920,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8005208333333333,
+          "coverage_gap": 0.0005208333333333037,
+          "below_lower_pct": 8.28125,
+          "above_upper_pct": 11.666666666666666,
+          "mean_width": 4.385161074988016,
+          "median_width": 4.674181171982383,
+          "p90_width": 5.34295230596631,
+          "winkler_score": 5.914933444599899,
+          "pinball_loss_mean": 0.29574667222999496
+        },
+        "interval_0.10": {
+          "n": 1920,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9020833333333333,
+          "coverage_gap": 0.002083333333333326,
+          "below_lower_pct": 3.3333333333333335,
+          "above_upper_pct": 6.458333333333334,
+          "mean_width": 5.416527685708472,
+          "median_width": 5.785530427224334,
+          "p90_width": 6.436976917851932,
+          "winkler_score": 6.855596251424454,
+          "pinball_loss_mean": 0.1713899062856114
+        }
+      },
+      "intermodal": {
+        "point": {
+          "n": 90,
+          "mae": 1.8466166539876427,
+          "rmse": 2.214573470981703,
+          "r2": 0.22209357394121831,
+          "medae": 1.613283352397891,
+          "p90_abs_err": 3.4185741906947955,
+          "bias": -0.0017215168783783696,
+          "mispriced_pct": 73.33333333333333,
+          "under_quoted_pct": 36.666666666666664,
+          "over_quoted_pct": 36.666666666666664,
+          "rel_err_gt_25_pct": 62.22222222222222,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 90,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8,
+          "coverage_gap": 0.0,
+          "below_lower_pct": 12.222222222222221,
+          "above_upper_pct": 7.777777777777778,
+          "mean_width": 5.604599763496695,
+          "median_width": 5.5680457450264,
+          "p90_width": 6.403299831767838,
+          "winkler_score": 7.480700362856886,
+          "pinball_loss_mean": 0.37403501814284434
+        },
+        "interval_0.10": {
+          "n": 90,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9,
+          "coverage_gap": 0.0,
+          "below_lower_pct": 5.555555555555555,
+          "above_upper_pct": 4.444444444444445,
+          "mean_width": 6.75381490002163,
+          "median_width": 6.879258656999465,
+          "p90_width": 7.331696224999911,
+          "winkler_score": 8.438781644281207,
+          "pinball_loss_mean": 0.2109695411070302
+        }
+      },
+      "spot_lt_48h": {
+        "point": {
+          "n": 527,
+          "mae": 1.6865674128909702,
+          "rmse": 2.009961994148207,
+          "r2": 0.16230917737449346,
+          "medae": 1.5414399136558874,
+          "p90_abs_err": 3.157659742327254,
+          "bias": -0.038191636746271324,
+          "mispriced_pct": 67.36242884250474,
+          "under_quoted_pct": 34.53510436432637,
+          "over_quoted_pct": 32.82732447817837,
+          "rel_err_gt_25_pct": 48.95635673624288,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 527,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.793168880455408,
+          "coverage_gap": -0.006831119544592035,
+          "below_lower_pct": 10.815939278937382,
+          "above_upper_pct": 9.867172675521822,
+          "mean_width": 5.247910928331703,
+          "median_width": 5.22215136127916,
+          "p90_width": 5.4861028695809475,
+          "winkler_score": 6.629165893801002,
+          "pinball_loss_mean": 0.33145829469005006
+        },
+        "interval_0.10": {
+          "n": 527,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9032258064516129,
+          "coverage_gap": 0.003225806451612856,
+          "below_lower_pct": 5.313092979127135,
+          "above_upper_pct": 4.364326375711575,
+          "mean_width": 6.32897173551549,
+          "median_width": 6.310413654174143,
+          "p90_width": 6.535100547946417,
+          "winkler_score": 7.4312555334204395,
+          "pinball_loss_mean": 0.18578138833551106
+        }
+      },
+      "advance_ge_120h": {
+        "point": {
+          "n": 508,
+          "mae": 0.9812499707907685,
+          "rmse": 1.344078371799625,
+          "r2": 0.20411095403547708,
+          "medae": 0.7046317362162002,
+          "p90_abs_err": 2.128152512137139,
+          "bias": 0.14890143046747534,
+          "mispriced_pct": 36.417322834645674,
+          "under_quoted_pct": 13.779527559055119,
+          "over_quoted_pct": 22.63779527559055,
+          "rel_err_gt_25_pct": 61.417322834645674,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 508,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8031496062992126,
+          "coverage_gap": 0.0031496062992125706,
+          "below_lower_pct": 9.448818897637794,
+          "above_upper_pct": 10.236220472440944,
+          "mean_width": 2.9528075252693764,
+          "median_width": 2.9149311664463884,
+          "p90_width": 3.2278381099581637,
+          "winkler_score": 4.67189473529085,
+          "pinball_loss_mean": 0.23359473676454248
+        },
+        "interval_0.10": {
+          "n": 508,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9015748031496063,
+          "coverage_gap": 0.0015748031496062298,
+          "below_lower_pct": 3.740157480314961,
+          "above_upper_pct": 6.102362204724409,
+          "mean_width": 3.8666190237146143,
+          "median_width": 3.897179189449438,
+          "p90_width": 4.364232112792355,
+          "winkler_score": 5.8077546615657285,
+          "pinball_loss_mean": 0.1451938665391433
+        }
+      },
+      "missing_lead_time": {
+        "point": {
+          "n": 154,
+          "mae": 1.5865855898705579,
+          "rmse": 1.9428333018589141,
+          "r2": 0.1724603004620241,
+          "medae": 1.382474633195504,
+          "p90_abs_err": 3.2219549376338237,
+          "bias": 0.034643312572203704,
+          "mispriced_pct": 64.93506493506493,
+          "under_quoted_pct": 27.27272727272727,
+          "over_quoted_pct": 37.66233766233766,
+          "rel_err_gt_25_pct": 67.53246753246754,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 154,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8181818181818182,
+          "coverage_gap": 0.018181818181818188,
+          "below_lower_pct": 5.844155844155844,
+          "above_upper_pct": 12.337662337662337,
+          "mean_width": 5.165674900363719,
+          "median_width": 5.180516588697857,
+          "p90_width": 5.456127671830895,
+          "winkler_score": 6.651176255519141,
+          "pinball_loss_mean": 0.3325588127759571
+        },
+        "interval_0.10": {
+          "n": 154,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9090909090909091,
+          "coverage_gap": 0.009090909090909038,
+          "below_lower_pct": 1.948051948051948,
+          "above_upper_pct": 7.142857142857142,
+          "mean_width": 6.2138979608604386,
+          "median_width": 6.245179082589885,
+          "p90_width": 6.566996474839071,
+          "winkler_score": 7.661927593111774,
+          "pinball_loss_mean": 0.19154818982779445
+        }
+      }
+    },
+    "w5_ridge_recalibrated": {
+      "overall": {
+        "point": {
+          "n": 1920,
+          "mae": 1.3970700761716381,
+          "rmse": 1.743945257983711,
+          "r2": 0.5006446242260042,
+          "medae": 1.1794317745997394,
+          "p90_abs_err": 2.892137153087747,
+          "bias": 0.002308700619028257,
+          "mispriced_pct": 57.13541666666667,
+          "under_quoted_pct": 26.197916666666664,
+          "over_quoted_pct": 30.9375,
+          "rel_err_gt_25_pct": 58.12500000000001,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 1920,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.7994791666666666,
+          "coverage_gap": -0.0005208333333334147,
+          "below_lower_pct": 8.333333333333332,
+          "above_upper_pct": 11.71875,
+          "mean_width": 4.342441343639417,
+          "median_width": 4.614627070647669,
+          "p90_width": 5.31380119849233,
+          "winkler_score": 5.825586413268065,
+          "pinball_loss_mean": 0.2912793206634032
+        },
+        "interval_0.10": {
+          "n": 1920,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9,
+          "coverage_gap": 0.0,
+          "below_lower_pct": 3.0729166666666665,
+          "above_upper_pct": 6.927083333333334,
+          "mean_width": 5.4358415928933415,
+          "median_width": 5.797544738835854,
+          "p90_width": 6.464668574397635,
+          "winkler_score": 6.75142911696665,
+          "pinball_loss_mean": 0.1687857279241663
+        }
+      },
+      "intermodal": {
+        "point": {
+          "n": 90,
+          "mae": 1.7777995020362163,
+          "rmse": 2.1872734494041306,
+          "r2": 0.24115454836448147,
+          "medae": 1.636018994614971,
+          "p90_abs_err": 3.295993918982352,
+          "bias": -0.21176314916423206,
+          "mispriced_pct": 67.77777777777779,
+          "under_quoted_pct": 35.55555555555556,
+          "over_quoted_pct": 32.22222222222222,
+          "rel_err_gt_25_pct": 62.22222222222222,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 90,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8,
+          "coverage_gap": 0.0,
+          "below_lower_pct": 8.88888888888889,
+          "above_upper_pct": 11.11111111111111,
+          "mean_width": 5.6090778964819545,
+          "median_width": 5.734731939957029,
+          "p90_width": 6.0389150494642605,
+          "winkler_score": 7.198686873405283,
+          "pinball_loss_mean": 0.3599343436702641
+        },
+        "interval_0.10": {
+          "n": 90,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9,
+          "coverage_gap": 0.0,
+          "below_lower_pct": 3.3333333333333335,
+          "above_upper_pct": 6.666666666666667,
+          "mean_width": 6.858589216719593,
+          "median_width": 7.1250030684073895,
+          "p90_width": 7.711326835608138,
+          "winkler_score": 8.706590415557693,
+          "pinball_loss_mean": 0.21766476038894242
+        }
+      },
+      "spot_lt_48h": {
+        "point": {
+          "n": 527,
+          "mae": 1.6645394876094652,
+          "rmse": 1.9745011397281031,
+          "r2": 0.19160644207590583,
+          "medae": 1.5211437649392572,
+          "p90_abs_err": 3.189439310197244,
+          "bias": -0.08125728934266292,
+          "mispriced_pct": 67.17267552182163,
+          "under_quoted_pct": 34.9146110056926,
+          "over_quoted_pct": 32.25806451612903,
+          "rel_err_gt_25_pct": 47.43833017077799,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 527,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.7969639468690702,
+          "coverage_gap": -0.0030360531309298056,
+          "below_lower_pct": 9.297912713472485,
+          "above_upper_pct": 11.005692599620494,
+          "mean_width": 5.198004111155997,
+          "median_width": 5.161554410885714,
+          "p90_width": 5.46478665605847,
+          "winkler_score": 6.512091658793763,
+          "pinball_loss_mean": 0.3256045829396881
+        },
+        "interval_0.10": {
+          "n": 527,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.8975332068311196,
+          "coverage_gap": -0.0024667931688804323,
+          "below_lower_pct": 5.1233396584440225,
+          "above_upper_pct": 5.1233396584440225,
+          "mean_width": 6.379011584208663,
+          "median_width": 6.343782919332304,
+          "p90_width": 6.5747681571447485,
+          "winkler_score": 7.253309251552872,
+          "pinball_loss_mean": 0.18133273128882188
+        }
+      },
+      "advance_ge_120h": {
+        "point": {
+          "n": 508,
+          "mae": 0.9773549173886822,
+          "rmse": 1.3337943455088166,
+          "r2": 0.21624362586758938,
+          "medae": 0.7459300180460948,
+          "p90_abs_err": 2.054619181028571,
+          "bias": 0.14290544217430406,
+          "mispriced_pct": 38.188976377952756,
+          "under_quoted_pct": 14.173228346456693,
+          "over_quoted_pct": 24.015748031496063,
+          "rel_err_gt_25_pct": 62.40157480314961,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 508,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8031496062992126,
+          "coverage_gap": 0.0031496062992125706,
+          "below_lower_pct": 9.645669291338582,
+          "above_upper_pct": 10.039370078740157,
+          "mean_width": 2.92966231020921,
+          "median_width": 2.9022872926797163,
+          "p90_width": 3.1973615321077506,
+          "winkler_score": 4.583904239394239,
+          "pinball_loss_mean": 0.229195211969712
+        },
+        "interval_0.10": {
+          "n": 508,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9035433070866141,
+          "coverage_gap": 0.0035433070866141003,
+          "below_lower_pct": 2.952755905511811,
+          "above_upper_pct": 6.692913385826772,
+          "mean_width": 3.8272959770985286,
+          "median_width": 3.8792517370714474,
+          "p90_width": 4.349820749023936,
+          "winkler_score": 5.716204662979356,
+          "pinball_loss_mean": 0.14290511657448396
+        }
+      },
+      "missing_lead_time": {
+        "point": {
+          "n": 154,
+          "mae": 1.568426720291166,
+          "rmse": 1.9258629952008761,
+          "r2": 0.1868539885489896,
+          "medae": 1.4055619666257728,
+          "p90_abs_err": 3.2187526741866925,
+          "bias": 0.023361501580852668,
+          "mispriced_pct": 62.98701298701299,
+          "under_quoted_pct": 27.27272727272727,
+          "over_quoted_pct": 35.714285714285715,
+          "rel_err_gt_25_pct": 64.28571428571429,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 154,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8051948051948052,
+          "coverage_gap": 0.0051948051948051965,
+          "below_lower_pct": 6.493506493506493,
+          "above_upper_pct": 12.987012987012985,
+          "mean_width": 5.144375007113312,
+          "median_width": 5.152291844971339,
+          "p90_width": 5.469893287559301,
+          "winkler_score": 6.628338699846615,
+          "pinball_loss_mean": 0.3314169349923307
+        },
+        "interval_0.10": {
+          "n": 154,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9025974025974026,
+          "coverage_gap": 0.0025974025974025983,
+          "below_lower_pct": 1.2987012987012987,
+          "above_upper_pct": 8.441558441558442,
+          "mean_width": 6.295059606154967,
+          "median_width": 6.33127887487818,
+          "p90_width": 6.625222713591062,
+          "winkler_score": 7.5452854303856505,
+          "pinball_loss_mean": 0.18863213575964133
+        }
+      }
+    },
+    "w5_latent_rate": {
+      "overall": {
+        "point": {
+          "n": 1920,
+          "mae": 1.3568576370297112,
+          "rmse": 1.7204024686750532,
+          "r2": 0.5140359453860452,
+          "medae": 1.1150421072232186,
+          "p90_abs_err": 2.9087723074905036,
+          "bias": -0.009198867031187104,
+          "mispriced_pct": 54.53125,
+          "under_quoted_pct": 26.614583333333336,
+          "over_quoted_pct": 27.916666666666668,
+          "rel_err_gt_25_pct": 56.822916666666664,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 1920,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8010416666666667,
+          "coverage_gap": 0.0010416666666666075,
+          "below_lower_pct": 9.375,
+          "above_upper_pct": 10.520833333333334,
+          "mean_width": 4.291254045847265,
+          "median_width": 4.726380064884989,
+          "p90_width": 5.552714015768291,
+          "winkler_score": 5.523885901494598,
+          "pinball_loss_mean": 0.2761942950747299
+        },
+        "interval_0.10": {
+          "n": 1920,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9010416666666666,
+          "coverage_gap": 0.0010416666666666075,
+          "below_lower_pct": 4.791666666666667,
+          "above_upper_pct": 5.104166666666667,
+          "mean_width": 5.33465173768292,
+          "median_width": 5.859880692372233,
+          "p90_width": 6.683981081057691,
+          "winkler_score": 6.258372751923938,
+          "pinball_loss_mean": 0.1564593187980985
+        }
+      },
+      "intermodal": {
+        "point": {
+          "n": 90,
+          "mae": 1.735581392968536,
+          "rmse": 2.1553470526356944,
+          "r2": 0.26314574986512496,
+          "medae": 1.4226602145326037,
+          "p90_abs_err": 3.3051443384474704,
+          "bias": -0.2645770190780416,
+          "mispriced_pct": 68.88888888888889,
+          "under_quoted_pct": 38.88888888888889,
+          "over_quoted_pct": 30.0,
+          "rel_err_gt_25_pct": 58.88888888888889,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 90,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.7555555555555555,
+          "coverage_gap": -0.04444444444444451,
+          "below_lower_pct": 6.666666666666667,
+          "above_upper_pct": 17.77777777777778,
+          "mean_width": 5.1295500625555395,
+          "median_width": 5.503583374860878,
+          "p90_width": 6.294657530573381,
+          "winkler_score": 7.178041346435638,
+          "pinball_loss_mean": 0.35890206732178187
+        },
+        "interval_0.10": {
+          "n": 90,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9111111111111111,
+          "coverage_gap": 0.011111111111111072,
+          "below_lower_pct": 2.2222222222222223,
+          "above_upper_pct": 6.666666666666667,
+          "mean_width": 6.243712806043845,
+          "median_width": 6.647719942434341,
+          "p90_width": 7.349817271815641,
+          "winkler_score": 8.046944396911929,
+          "pinball_loss_mean": 0.2011736099227983
+        }
+      },
+      "spot_lt_48h": {
+        "point": {
+          "n": 527,
+          "mae": 1.6380019577183245,
+          "rmse": 1.9619457971773029,
+          "r2": 0.20185448732197242,
+          "medae": 1.5343631423137776,
+          "p90_abs_err": 3.1770805538101805,
+          "bias": -0.06456941930814868,
+          "mispriced_pct": 66.22390891840607,
+          "under_quoted_pct": 34.34535104364326,
+          "over_quoted_pct": 31.87855787476281,
+          "rel_err_gt_25_pct": 46.29981024667932,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 527,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.7988614800759013,
+          "coverage_gap": -0.0011385199240987465,
+          "below_lower_pct": 7.400379506641366,
+          "above_upper_pct": 12.7134724857685,
+          "mean_width": 5.067703531497132,
+          "median_width": 5.180648399526646,
+          "p90_width": 5.506455618826343,
+          "winkler_score": 6.352474541250748,
+          "pinball_loss_mean": 0.3176237270625374
+        },
+        "interval_0.10": {
+          "n": 527,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.8975332068311196,
+          "coverage_gap": -0.0024667931688804323,
+          "below_lower_pct": 4.174573055028463,
+          "above_upper_pct": 6.072106261859583,
+          "mean_width": 6.175901573619177,
+          "median_width": 6.293636293108458,
+          "p90_width": 6.645687819790154,
+          "winkler_score": 7.026229939821121,
+          "pinball_loss_mean": 0.17565574849552812
+        }
+      },
+      "advance_ge_120h": {
+        "point": {
+          "n": 508,
+          "mae": 0.910069211240641,
+          "rmse": 1.2966345130012042,
+          "r2": 0.25930656325352064,
+          "medae": 0.6272188520892109,
+          "p90_abs_err": 1.9776567286055644,
+          "bias": -0.011327789869860352,
+          "mispriced_pct": 30.905511811023622,
+          "under_quoted_pct": 16.338582677165352,
+          "over_quoted_pct": 14.566929133858267,
+          "rel_err_gt_25_pct": 62.00787401574803,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 508,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8011811023622047,
+          "coverage_gap": 0.0011811023622047,
+          "below_lower_pct": 10.039370078740157,
+          "above_upper_pct": 9.84251968503937,
+          "mean_width": 2.6579914789076944,
+          "median_width": 2.5846039001563543,
+          "p90_width": 4.115602952661802,
+          "winkler_score": 4.050385320130034,
+          "pinball_loss_mean": 0.20251926600650166
+        },
+        "interval_0.10": {
+          "n": 508,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.8917322834645669,
+          "coverage_gap": -0.008267716535433123,
+          "below_lower_pct": 5.118110236220472,
+          "above_upper_pct": 5.708661417322835,
+          "mean_width": 3.5606379737350577,
+          "median_width": 3.566525113755015,
+          "p90_width": 5.242947321833957,
+          "winkler_score": 4.927275227885469,
+          "pinball_loss_mean": 0.12318188069713676
+        }
+      },
+      "missing_lead_time": {
+        "point": {
+          "n": 154,
+          "mae": 1.5978617602947063,
+          "rmse": 1.923327058002435,
+          "r2": 0.18899404686684107,
+          "medae": 1.4628870871303703,
+          "p90_abs_err": 3.1444466570690315,
+          "bias": 0.22324063251509615,
+          "mispriced_pct": 64.93506493506493,
+          "under_quoted_pct": 25.97402597402597,
+          "over_quoted_pct": 38.961038961038966,
+          "rel_err_gt_25_pct": 64.93506493506493,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 154,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8831168831168831,
+          "coverage_gap": 0.08311688311688303,
+          "below_lower_pct": 7.142857142857142,
+          "above_upper_pct": 4.545454545454546,
+          "mean_width": 6.041536349330805,
+          "median_width": 6.444876122638222,
+          "p90_width": 6.7869315648168485,
+          "winkler_score": 6.474877222071197,
+          "pinball_loss_mean": 0.3237438611035598
+        },
+        "interval_0.10": {
+          "n": 154,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.961038961038961,
+          "coverage_gap": 0.061038961038961004,
+          "below_lower_pct": 3.2467532467532463,
+          "above_upper_pct": 0.6493506493506493,
+          "mean_width": 7.10385038903747,
+          "median_width": 7.449345545217382,
+          "p90_width": 7.71351661740451,
+          "winkler_score": 7.268130436200612,
+          "pinball_loss_mean": 0.1817032609050154
+        }
+      }
+    }
+  },
+  "valid": {
+    "w4_mlp_tuned": {
+      "overall": {
+        "point": {
+          "n": 480,
+          "mae": 1.3816660877384022,
+          "rmse": 1.6900403088340312,
+          "r2": 0.5274766001457545,
+          "medae": 1.245115915826629,
+          "p90_abs_err": 2.687576149365358,
+          "bias": 0.04333856638334687,
+          "mispriced_pct": 59.375,
+          "under_quoted_pct": 27.916666666666668,
+          "over_quoted_pct": 31.458333333333332,
+          "rel_err_gt_25_pct": 58.12500000000001,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 480,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8354166666666667,
+          "coverage_gap": 0.03541666666666665,
+          "below_lower_pct": 7.291666666666667,
+          "above_upper_pct": 9.166666666666666,
+          "mean_width": 4.416604765941349,
+          "median_width": 4.7290704275731725,
+          "p90_width": 5.289685901671522,
+          "winkler_score": 5.503023474128244,
+          "pinball_loss_mean": 0.2751511737064122
+        },
+        "interval_0.10": {
+          "n": 480,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9208333333333333,
+          "coverage_gap": 0.02083333333333326,
+          "below_lower_pct": 3.125,
+          "above_upper_pct": 4.791666666666667,
+          "mean_width": 5.447911253105773,
+          "median_width": 5.844405450418421,
+          "p90_width": 6.379291124771913,
+          "winkler_score": 6.350550143861203,
+          "pinball_loss_mean": 0.15876375359653017
+        }
+      },
+      "intermodal": {
+        "point": {
+          "n": 25,
+          "mae": 1.9622846278177197,
+          "rmse": 2.261481753992963,
+          "r2": 0.20090633041669115,
+          "medae": 1.8815451127099667,
+          "p90_abs_err": 3.456985084289294,
+          "bias": 0.7431917172963209,
+          "mispriced_pct": 76.0,
+          "under_quoted_pct": 20.0,
+          "over_quoted_pct": 56.00000000000001,
+          "rel_err_gt_25_pct": 76.0,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 25,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8,
+          "coverage_gap": 0.0,
+          "below_lower_pct": 16.0,
+          "above_upper_pct": 4.0,
+          "mean_width": 5.639373038795734,
+          "median_width": 5.720614555178402,
+          "p90_width": 5.940615380036919,
+          "winkler_score": 7.249143261023464,
+          "pinball_loss_mean": 0.36245716305117315
+        },
+        "interval_0.10": {
+          "n": 25,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.88,
+          "coverage_gap": -0.020000000000000018,
+          "below_lower_pct": 8.0,
+          "above_upper_pct": 4.0,
+          "mean_width": 6.7993297718706245,
+          "median_width": 6.946166778328475,
+          "p90_width": 7.213299340065881,
+          "winkler_score": 8.257978995028884,
+          "pinball_loss_mean": 0.20644947487572224
+        }
+      },
+      "spot_lt_48h": {
+        "point": {
+          "n": 135,
+          "mae": 1.6439265030668353,
+          "rmse": 1.9074780776759088,
+          "r2": 0.2896265904134905,
+          "medae": 1.6813315769433355,
+          "p90_abs_err": 2.980994648250084,
+          "bias": -0.11731708774776985,
+          "mispriced_pct": 71.11111111111111,
+          "under_quoted_pct": 40.0,
+          "over_quoted_pct": 31.11111111111111,
+          "rel_err_gt_25_pct": 40.0,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 135,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8296296296296296,
+          "coverage_gap": 0.02962962962962956,
+          "below_lower_pct": 10.37037037037037,
+          "above_upper_pct": 6.666666666666667,
+          "mean_width": 5.197338949289355,
+          "median_width": 5.1778581473165595,
+          "p90_width": 5.292015106926708,
+          "winkler_score": 6.163056866357474,
+          "pinball_loss_mean": 0.3081528433178736
+        },
+        "interval_0.10": {
+          "n": 135,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9259259259259259,
+          "coverage_gap": 0.025925925925925908,
+          "below_lower_pct": 5.9259259259259265,
+          "above_upper_pct": 1.4814814814814816,
+          "mean_width": 6.2735697731623095,
+          "median_width": 6.248796786870219,
+          "p90_width": 6.386564879798847,
+          "winkler_score": 6.8725103950781365,
+          "pinball_loss_mean": 0.1718127598769535
+        }
+      },
+      "advance_ge_120h": {
+        "point": {
+          "n": 124,
+          "mae": 0.932713121184655,
+          "rmse": 1.225592834686821,
+          "r2": 0.18469255144673624,
+          "medae": 0.7450196191767008,
+          "p90_abs_err": 1.77967116858074,
+          "bias": 0.17132905343115887,
+          "mispriced_pct": 40.32258064516129,
+          "under_quoted_pct": 16.129032258064516,
+          "over_quoted_pct": 24.193548387096776,
+          "rel_err_gt_25_pct": 66.12903225806451,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 124,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8225806451612904,
+          "coverage_gap": 0.022580645161290325,
+          "below_lower_pct": 7.258064516129033,
+          "above_upper_pct": 10.483870967741936,
+          "mean_width": 3.03813298847079,
+          "median_width": 2.94243296451495,
+          "p90_width": 3.250731092313834,
+          "winkler_score": 4.146455171078621,
+          "pinball_loss_mean": 0.20732275855393106
+        },
+        "interval_0.10": {
+          "n": 124,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9354838709677419,
+          "coverage_gap": 0.03548387096774186,
+          "below_lower_pct": 1.6129032258064515,
+          "above_upper_pct": 4.838709677419355,
+          "mean_width": 3.9631812173721572,
+          "median_width": 3.9390582501403975,
+          "p90_width": 4.351779388890019,
+          "winkler_score": 5.060350576375791,
+          "pinball_loss_mean": 0.12650876440939485
+        }
+      },
+      "missing_lead_time": {
+        "point": {
+          "n": 39,
+          "mae": 1.653256477135957,
+          "rmse": 1.9645451807704244,
+          "r2": 0.1748987425185109,
+          "medae": 1.64240030140933,
+          "p90_abs_err": 3.1961133263226618,
+          "bias": 0.004769598432231325,
+          "mispriced_pct": 69.23076923076923,
+          "under_quoted_pct": 28.205128205128204,
+          "over_quoted_pct": 41.02564102564102,
+          "rel_err_gt_25_pct": 69.23076923076923,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 39,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8205128205128205,
+          "coverage_gap": 0.02051282051282044,
+          "below_lower_pct": 2.564102564102564,
+          "above_upper_pct": 15.384615384615385,
+          "mean_width": 5.1861769536887055,
+          "median_width": 5.228027341938791,
+          "p90_width": 5.445881224436711,
+          "winkler_score": 6.6790770908242605,
+          "pinball_loss_mean": 0.33395385454121307
+        },
+        "interval_0.10": {
+          "n": 39,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.8717948717948718,
+          "coverage_gap": -0.028205128205128216,
+          "below_lower_pct": 0.0,
+          "above_upper_pct": 12.82051282051282,
+          "mean_width": 6.254347441397368,
+          "median_width": 6.309342497709698,
+          "p90_width": 6.57225519292629,
+          "winkler_score": 7.636143643537709,
+          "pinball_loss_mean": 0.19090359108844274
+        }
+      }
+    },
+    "w5_ridge_recalibrated": {
+      "overall": {
+        "point": {
+          "n": 480,
+          "mae": 1.3981936673347009,
+          "rmse": 1.695560152596748,
+          "r2": 0.5243849404479917,
+          "medae": 1.2890816569705907,
+          "p90_abs_err": 2.713074468107279,
+          "bias": 0.0795025435968161,
+          "mispriced_pct": 61.66666666666667,
+          "under_quoted_pct": 27.708333333333336,
+          "over_quoted_pct": 33.958333333333336,
+          "rel_err_gt_25_pct": 61.25000000000001,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 480,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.825,
+          "coverage_gap": 0.02499999999999991,
+          "below_lower_pct": 8.125,
+          "above_upper_pct": 9.375,
+          "mean_width": 4.384188054459098,
+          "median_width": 4.678328202560613,
+          "p90_width": 5.238630446656564,
+          "winkler_score": 5.479680521736331,
+          "pinball_loss_mean": 0.2739840260868165
+        },
+        "interval_0.10": {
+          "n": 480,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9229166666666667,
+          "coverage_gap": 0.022916666666666696,
+          "below_lower_pct": 3.125,
+          "above_upper_pct": 4.583333333333333,
+          "mean_width": 5.4960876009644055,
+          "median_width": 5.903261906332807,
+          "p90_width": 6.45782451409734,
+          "winkler_score": 6.2968850669142045,
+          "pinball_loss_mean": 0.15742212667285518
+        }
+      },
+      "intermodal": {
+        "point": {
+          "n": 25,
+          "mae": 1.7967617087716699,
+          "rmse": 2.1437771164987343,
+          "r2": 0.2819233984851979,
+          "medae": 1.660489193809585,
+          "p90_abs_err": 3.2435225639966756,
+          "bias": 0.4239416986898924,
+          "mispriced_pct": 76.0,
+          "under_quoted_pct": 24.0,
+          "over_quoted_pct": 52.0,
+          "rel_err_gt_25_pct": 76.0,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 25,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.84,
+          "coverage_gap": 0.039999999999999925,
+          "below_lower_pct": 12.0,
+          "above_upper_pct": 4.0,
+          "mean_width": 5.58185000188738,
+          "median_width": 5.69262016393842,
+          "p90_width": 5.94481947497875,
+          "winkler_score": 7.0201603419018825,
+          "pinball_loss_mean": 0.3510080170950941
+        },
+        "interval_0.10": {
+          "n": 25,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.96,
+          "coverage_gap": 0.05999999999999994,
+          "below_lower_pct": 0.0,
+          "above_upper_pct": 4.0,
+          "mean_width": 6.954714476504404,
+          "median_width": 7.1801689704104685,
+          "p90_width": 7.498270936700424,
+          "winkler_score": 8.369255708514068,
+          "pinball_loss_mean": 0.2092313927128518
+        }
+      },
+      "spot_lt_48h": {
+        "point": {
+          "n": 135,
+          "mae": 1.6616470017679064,
+          "rmse": 1.930593606509053,
+          "r2": 0.27230513016738767,
+          "medae": 1.7026020574974652,
+          "p90_abs_err": 3.071399930517722,
+          "bias": -0.1259302498060969,
+          "mispriced_pct": 71.85185185185186,
+          "under_quoted_pct": 40.0,
+          "over_quoted_pct": 31.851851851851855,
+          "rel_err_gt_25_pct": 48.148148148148145,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 135,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8222222222222222,
+          "coverage_gap": 0.022222222222222143,
+          "below_lower_pct": 10.37037037037037,
+          "above_upper_pct": 7.4074074074074066,
+          "mean_width": 5.135928513767614,
+          "median_width": 5.124699266839652,
+          "p90_width": 5.248896777861034,
+          "winkler_score": 6.175326406830584,
+          "pinball_loss_mean": 0.3087663203415292
+        },
+        "interval_0.10": {
+          "n": 135,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9185185185185185,
+          "coverage_gap": 0.01851851851851849,
+          "below_lower_pct": 6.666666666666667,
+          "above_upper_pct": 1.4814814814814816,
+          "mean_width": 6.34252314224002,
+          "median_width": 6.323999043701189,
+          "p90_width": 6.4772616841085044,
+          "winkler_score": 6.818689296317342,
+          "pinball_loss_mean": 0.1704672324079336
+        }
+      },
+      "advance_ge_120h": {
+        "point": {
+          "n": 124,
+          "mae": 0.9719944181094001,
+          "rmse": 1.2450117098942626,
+          "r2": 0.15865163342884037,
+          "medae": 0.8415477948877694,
+          "p90_abs_err": 1.7967076938922,
+          "bias": 0.30690980859124634,
+          "mispriced_pct": 43.54838709677419,
+          "under_quoted_pct": 13.709677419354838,
+          "over_quoted_pct": 29.838709677419356,
+          "rel_err_gt_25_pct": 69.35483870967742,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 124,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8145161290322581,
+          "coverage_gap": 0.014516129032258074,
+          "below_lower_pct": 10.483870967741936,
+          "above_upper_pct": 8.064516129032258,
+          "mean_width": 3.040261451365765,
+          "median_width": 2.9578027522024177,
+          "p90_width": 3.2187440578924407,
+          "winkler_score": 4.108405020695735,
+          "pinball_loss_mean": 0.20542025103478678
+        },
+        "interval_0.10": {
+          "n": 124,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9193548387096774,
+          "coverage_gap": 0.019354838709677358,
+          "below_lower_pct": 3.225806451612903,
+          "above_upper_pct": 4.838709677419355,
+          "mean_width": 3.924640569286887,
+          "median_width": 3.8740876214690863,
+          "p90_width": 4.215864801015953,
+          "winkler_score": 4.992075186116262,
+          "pinball_loss_mean": 0.12480187965290657
+        }
+      },
+      "missing_lead_time": {
+        "point": {
+          "n": 39,
+          "mae": 1.6500937983076132,
+          "rmse": 1.9280170073196865,
+          "r2": 0.2052968623433452,
+          "medae": 1.564956676003125,
+          "p90_abs_err": 3.106267663254685,
+          "bias": 0.034875991742859457,
+          "mispriced_pct": 71.7948717948718,
+          "under_quoted_pct": 28.205128205128204,
+          "over_quoted_pct": 43.58974358974359,
+          "rel_err_gt_25_pct": 74.35897435897436,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 39,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8461538461538461,
+          "coverage_gap": 0.0461538461538461,
+          "below_lower_pct": 0.0,
+          "above_upper_pct": 15.384615384615385,
+          "mean_width": 5.162928089635022,
+          "median_width": 5.206368141923024,
+          "p90_width": 5.403466000358467,
+          "winkler_score": 6.499977951183425,
+          "pinball_loss_mean": 0.3249988975591711
+        },
+        "interval_0.10": {
+          "n": 39,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.8974358974358975,
+          "coverage_gap": -0.002564102564102555,
+          "below_lower_pct": 0.0,
+          "above_upper_pct": 10.256410256410255,
+          "mean_width": 6.3759120715090996,
+          "median_width": 6.424780350278402,
+          "p90_width": 6.668003728541139,
+          "winkler_score": 7.3514378133994915,
+          "pinball_loss_mean": 0.18378594533498738
+        }
+      }
+    },
+    "w5_latent_rate": {
+      "overall": {
+        "point": {
+          "n": 480,
+          "mae": 1.3562893028710268,
+          "rmse": 1.6686751133088085,
+          "r2": 0.5393482006654733,
+          "medae": 1.1687498103234815,
+          "p90_abs_err": 2.7172755122015446,
+          "bias": 0.04763926481232053,
+          "mispriced_pct": 56.458333333333336,
+          "under_quoted_pct": 26.666666666666668,
+          "over_quoted_pct": 29.791666666666668,
+          "rel_err_gt_25_pct": 60.0,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 480,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.825,
+          "coverage_gap": 0.02499999999999991,
+          "below_lower_pct": 10.0,
+          "above_upper_pct": 7.5,
+          "mean_width": 4.343341138192969,
+          "median_width": 4.65699148884779,
+          "p90_width": 5.694034709292036,
+          "winkler_score": 5.315631939985443,
+          "pinball_loss_mean": 0.2657815969992721
+        },
+        "interval_0.10": {
+          "n": 480,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9125,
+          "coverage_gap": 0.012499999999999956,
+          "below_lower_pct": 5.208333333333334,
+          "above_upper_pct": 3.5416666666666665,
+          "mean_width": 5.397702629418613,
+          "median_width": 5.81937881059775,
+          "p90_width": 6.8116174677478325,
+          "winkler_score": 6.097486295809861,
+          "pinball_loss_mean": 0.1524371573952466
+        }
+      },
+      "intermodal": {
+        "point": {
+          "n": 25,
+          "mae": 1.7588024505615183,
+          "rmse": 2.169865186096785,
+          "r2": 0.26434021177015654,
+          "medae": 1.5293131809898672,
+          "p90_abs_err": 3.17733520760938,
+          "bias": 0.3040877788913583,
+          "mispriced_pct": 68.0,
+          "under_quoted_pct": 24.0,
+          "over_quoted_pct": 44.0,
+          "rel_err_gt_25_pct": 76.0,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 25,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.84,
+          "coverage_gap": 0.039999999999999925,
+          "below_lower_pct": 8.0,
+          "above_upper_pct": 8.0,
+          "mean_width": 4.998473302411347,
+          "median_width": 5.4215027138320675,
+          "p90_width": 6.087558389881773,
+          "winkler_score": 6.860520754252552,
+          "pinball_loss_mean": 0.34302603771262763
+        },
+        "interval_0.10": {
+          "n": 25,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.88,
+          "coverage_gap": -0.020000000000000018,
+          "below_lower_pct": 8.0,
+          "above_upper_pct": 4.0,
+          "mean_width": 6.136259848987197,
+          "median_width": 6.6368387146330825,
+          "p90_width": 7.165879842168394,
+          "winkler_score": 8.169349235960254,
+          "pinball_loss_mean": 0.20423373089900643
+        }
+      },
+      "spot_lt_48h": {
+        "point": {
+          "n": 135,
+          "mae": 1.6047678392449762,
+          "rmse": 1.8801943744999108,
+          "r2": 0.30980297360297493,
+          "medae": 1.6579671673864755,
+          "p90_abs_err": 2.9657966945221514,
+          "bias": -0.13179440340885926,
+          "mispriced_pct": 68.14814814814815,
+          "under_quoted_pct": 39.25925925925926,
+          "over_quoted_pct": 28.888888888888886,
+          "rel_err_gt_25_pct": 45.925925925925924,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 135,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.8296296296296296,
+          "coverage_gap": 0.02962962962962956,
+          "below_lower_pct": 9.62962962962963,
+          "above_upper_pct": 7.4074074074074066,
+          "mean_width": 5.014301064681847,
+          "median_width": 5.174358356754903,
+          "p90_width": 5.380451927767133,
+          "winkler_score": 6.072313423820904,
+          "pinball_loss_mean": 0.30361567119104527
+        },
+        "interval_0.10": {
+          "n": 135,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.9037037037037037,
+          "coverage_gap": 0.0037037037037036535,
+          "below_lower_pct": 5.185185185185185,
+          "above_upper_pct": 4.444444444444445,
+          "mean_width": 6.123090933516893,
+          "median_width": 6.285595951996353,
+          "p90_width": 6.47959469037358,
+          "winkler_score": 6.797096882325631,
+          "pinball_loss_mean": 0.16992742205814082
+        }
+      },
+      "advance_ge_120h": {
+        "point": {
+          "n": 124,
+          "mae": 0.890838652910358,
+          "rmse": 1.1945885070124402,
+          "r2": 0.22542112595462305,
+          "medae": 0.6980810773116578,
+          "p90_abs_err": 1.6372300790848262,
+          "bias": 0.09271849357828164,
+          "mispriced_pct": 32.25806451612903,
+          "under_quoted_pct": 14.516129032258066,
+          "over_quoted_pct": 17.741935483870968,
+          "rel_err_gt_25_pct": 64.51612903225806,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 124,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.7983870967741935,
+          "coverage_gap": -0.001612903225806539,
+          "below_lower_pct": 11.29032258064516,
+          "above_upper_pct": 8.870967741935484,
+          "mean_width": 2.856217062072233,
+          "median_width": 2.7975321858161264,
+          "p90_width": 4.369191762966824,
+          "winkler_score": 3.882255315638775,
+          "pinball_loss_mean": 0.19411276578193876
+        },
+        "interval_0.10": {
+          "n": 124,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 0.8870967741935484,
+          "coverage_gap": -0.012903225806451646,
+          "below_lower_pct": 8.064516129032258,
+          "above_upper_pct": 3.225806451612903,
+          "mean_width": 3.797132107997529,
+          "median_width": 3.798052245807109,
+          "p90_width": 5.525300806278464,
+          "winkler_score": 4.861523192623416,
+          "pinball_loss_mean": 0.12153807981558547
+        }
+      },
+      "missing_lead_time": {
+        "point": {
+          "n": 39,
+          "mae": 1.69729136740904,
+          "rmse": 1.934214947729786,
+          "r2": 0.20017923149286476,
+          "medae": 1.7358766814884918,
+          "p90_abs_err": 2.9317830803933136,
+          "bias": 0.24800940886202588,
+          "mispriced_pct": 71.7948717948718,
+          "under_quoted_pct": 25.64102564102564,
+          "over_quoted_pct": 46.15384615384615,
+          "rel_err_gt_25_pct": 79.48717948717949,
+          "threshold": 1.0
+        },
+        "interval_0.20": {
+          "n": 39,
+          "nominal_coverage": 0.8,
+          "empirical_coverage": 0.9230769230769231,
+          "coverage_gap": 0.12307692307692308,
+          "below_lower_pct": 5.128205128205128,
+          "above_upper_pct": 2.564102564102564,
+          "mean_width": 6.165402700872767,
+          "median_width": 6.500691386322092,
+          "p90_width": 6.7636011939675775,
+          "winkler_score": 6.366520016020432,
+          "pinball_loss_mean": 0.3183260008010216
+        },
+        "interval_0.10": {
+          "n": 39,
+          "nominal_coverage": 0.9,
+          "empirical_coverage": 1.0,
+          "coverage_gap": 0.09999999999999998,
+          "below_lower_pct": 0.0,
+          "above_upper_pct": 0.0,
+          "mean_width": 7.211044583952339,
+          "median_width": 7.492621860976878,
+          "p90_width": 7.69812110932209,
+          "winkler_score": 7.211044583952339,
+          "pinball_loss_mean": 0.1802761145988086
+        }
+      }
+    }
+  },
+  "baselines_valid": {
+    "naive_mean": {
+      "n": 480,
+      "mae": 2.1048819010416664,
+      "rmse": 2.4585876613895588,
+      "r2": -1.3575383766006865e-06,
+      "medae": 2.135,
+      "p90_abs_err": 3.7642187500000004,
+      "bias": -0.0028645833333335777,
+      "mispriced_pct": 77.29166666666667,
+      "under_quoted_pct": 32.083333333333336,
+      "over_quoted_pct": 45.208333333333336,
+      "rel_err_gt_25_pct": 75.0,
+      "threshold": 1.0
+    },
+    "naive_median": {
+      "n": 480,
+      "mae": 2.0823125,
+      "rmse": 2.5259917606753985,
+      "r2": -0.0555846186984954,
+      "medae": 1.8449999999999998,
+      "p90_abs_err": 4.341,
+      "bias": -0.5796458333333334,
+      "mispriced_pct": 74.375,
+      "under_quoted_pct": 38.958333333333336,
+      "over_quoted_pct": 35.41666666666667,
+      "rel_err_gt_25_pct": 77.08333333333334,
+      "threshold": 1.0
+    }
+  },
+  "latent_median_quote": {
+    "valid": {
+      "n": 480,
+      "mae": 1.3055995359314874,
+      "rmse": 1.6764005041439463,
+      "r2": 0.535073008960501,
+      "medae": 1.0389882885741413,
+      "p90_abs_err": 2.785959556106601,
+      "bias": -0.1355973796292957,
+      "mispriced_pct": 51.041666666666664,
+      "under_quoted_pct": 27.916666666666668,
+      "over_quoted_pct": 23.125,
+      "rel_err_gt_25_pct": 56.458333333333336,
+      "threshold": 1.0
+    }
+  },
+  "paired_vs": {
+    "w4_mlp_tuned": {
+      "expanding_oof_rmse": {
+        "metric": "rmse",
+        "n": 1248,
+        "n_boot": 2000,
+        "observed_diff": -0.03360579749932291,
+        "ci_low_95": -0.054853067108475,
+        "ci_high_95": -0.012676364540701842,
+        "prob_candidate_better": 0.9995
+      },
+      "strat_oof_rmse": {
+        "metric": "rmse",
+        "n": 1920,
+        "n_boot": 2000,
+        "observed_diff": -0.04157766924872086,
+        "ci_low_95": -0.06003460367095112,
+        "ci_high_95": -0.022654539836410335,
+        "prob_candidate_better": 0.9995
+      },
+      "strat_oof_mae": {
+        "metric": "mae",
+        "n": 1920,
+        "n_boot": 2000,
+        "observed_diff": -0.049241400208808406,
+        "ci_low_95": -0.0663813624447501,
+        "ci_high_95": -0.032354912968759766,
+        "prob_candidate_better": 1.0
+      },
+      "valid_rmse": {
+        "metric": "rmse",
+        "n": 480,
+        "n_boot": 2000,
+        "observed_diff": -0.021365195525222758,
+        "ci_low_95": -0.053204688833912356,
+        "ci_high_95": 0.00828639775922502,
+        "prob_candidate_better": 0.9115
+      },
+      "valid_mae": {
+        "metric": "mae",
+        "n": 480,
+        "n_boot": 2000,
+        "observed_diff": -0.02537678486737538,
+        "ci_low_95": -0.053250844334574755,
+        "ci_high_95": 0.001519874291994293,
+        "prob_candidate_better": 0.967
+      },
+      "strat_oof_winkler90": {
+        "observed_diff": -0.5972234995005169,
+        "ci_low_95": -0.7458008169322686,
+        "ci_high_95": -0.45785184455619826
+      },
+      "valid_winkler90": {
+        "observed_diff": -0.2530638480513416,
+        "ci_low_95": -0.45832547694913867,
+        "ci_high_95": -0.05437379428389943
+      }
+    },
+    "w5_ridge_recalibrated": {
+      "expanding_oof_rmse": {
+        "metric": "rmse",
+        "n": 1248,
+        "n_boot": 2000,
+        "observed_diff": -0.013746767998121578,
+        "ci_low_95": -0.02927832249033946,
+        "ci_high_95": 0.0015401433884578981,
+        "prob_candidate_better": 0.96
+      },
+      "strat_oof_rmse": {
+        "metric": "rmse",
+        "n": 1920,
+        "n_boot": 2000,
+        "observed_diff": -0.02354278930865772,
+        "ci_low_95": -0.03585183681082144,
+        "ci_high_95": -0.010867149704825229,
+        "prob_candidate_better": 0.999
+      },
+      "strat_oof_mae": {
+        "metric": "mae",
+        "n": 1920,
+        "n_boot": 2000,
+        "observed_diff": -0.04021243914192696,
+        "ci_low_95": -0.0525360010438193,
+        "ci_high_95": -0.028497527063560804,
+        "prob_candidate_better": 1.0
+      },
+      "valid_rmse": {
+        "metric": "rmse",
+        "n": 480,
+        "n_boot": 2000,
+        "observed_diff": -0.026885039287939616,
+        "ci_low_95": -0.05382193554002773,
+        "ci_high_95": -0.0016385460884483928,
+        "prob_candidate_better": 0.9805
+      },
+      "valid_mae": {
+        "metric": "mae",
+        "n": 480,
+        "n_boot": 2000,
+        "observed_diff": -0.04190436446367407,
+        "ci_low_95": -0.06726346011523782,
+        "ci_high_95": -0.01626089142135062,
+        "prob_candidate_better": 1.0
+      },
+      "strat_oof_winkler90": {
+        "observed_diff": -0.4930563650427125,
+        "ci_low_95": -0.6112053682267367,
+        "ci_high_95": -0.37597612120097856
+      },
+      "valid_winkler90": {
+        "observed_diff": -0.19939877110434306,
+        "ci_low_95": -0.3764537481354597,
+        "ci_high_95": -0.029616375142094024
+      }
+    }
+  },
+  "model_implied_noise_rmse_train": 1.7299880908533507
+}

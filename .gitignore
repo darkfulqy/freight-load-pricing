@@ -1,6 +1,7 @@
 # --- Dataset stays out of the repo (internship rule) ---
 data/
 dataset.zip
+*.zip
 freight_load_pricing/
 *.csv
 
