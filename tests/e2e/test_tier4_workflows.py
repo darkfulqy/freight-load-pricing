@@ -88,7 +88,7 @@ class TestTier4Workflows(unittest.TestCase):
         self.assertRegex(stdout, r"(?i)\bmae\b")
         self.assertRegex(stdout, r"(?i)\brmse\b")
         self.assertRegex(stdout, r"(?i)(usd\s*/\s*mile|\$/mile|usd\s+per\s+mile)")
-        self.assertIn("479", stdout)
+        self.assertRegex(stdout, rf"Held-Out Validation Split \(n = {h.dataset_facts().n_valid}\)")
         self.assertRegex(stdout, r"(?i)standard")
         self.assertRegex(stdout, r"(?i)urgent")
         self.assertRegex(stdout, r"(?i)unknown")
@@ -97,14 +97,12 @@ class TestTier4Workflows(unittest.TestCase):
         b1 = h.extract_overall_metrics(run_benchmark())
         b2 = h.extract_overall_metrics(run_benchmark())
         self.assertEqual(b1, b2)
-        self.assertEqual(int(b1["n"]), 479)
+        self.assertEqual(int(b1["n"]), h.dataset_facts().n_valid)
 
         # Step 3: Reconcile with scorecard report
         scorecard = h.read_project_text("reports/03_heuristic_baseline_scorecard.md")
         nums = h.scorecard_headline_numbers(scorecard)
-        self.assertTrue(any(abs(n - b1["mae"]) <= 0.02 for n in nums))
-        self.assertTrue(any(abs(n - b1["rmse"]) <= 0.02 for n in nums))
-        self.assertTrue(any(abs(n - b1["mispriced_pct"]) <= 0.2 for n in nums))
+        h.assert_baseline_matches_records(self, b1)
         self.assertTrue(any(abs(n - float(MISPRICING_THRESHOLD_USD_PER_MILE)) <= 1e-4 for n in nums))
         self.assertRegex(scorecard, r"(?i)(refus|abstain|fallback)")
 

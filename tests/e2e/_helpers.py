@@ -9,12 +9,14 @@ from __future__ import annotations
 
 import ast
 import functools
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
@@ -59,6 +61,97 @@ FORBIDDEN_PACKAGES = frozenset(
         "statsmodels",
     }
 )
+
+
+@dataclass(frozen=True)
+class DatasetFacts:
+    """Exact numbers one export of the training file must reproduce (SEED = 42)."""
+
+    n_below_range: int
+    n_above_range: int
+    target_min: float
+    target_max: float
+    n_train: int
+    n_valid: int
+    train_regimes: dict[str, int]
+    valid_regimes: dict[str, int]
+    settlement_eta2: float
+    hours_spearman: float
+    hours_p_value: str
+    baseline_mae: float
+    baseline_rmse: float
+    baseline_mispriced_pct: float
+
+    @property
+    def n_out_of_range(self) -> int:
+        return self.n_below_range + self.n_above_range
+
+
+# Weeks 1-4 were written on this export. Their reports are kept as a record of it,
+# so report text is always checked against V1_FACTS, whichever export is on disk.
+V1_FACTS = DatasetFacts(
+    n_below_range=7,
+    n_above_range=17,
+    target_min=1.0,
+    target_max=10.14,
+    n_train=1921,
+    n_valid=479,
+    train_regimes={"standard": 1754, "unknown": 155, "urgent": 12},
+    valid_regimes={"standard": 438, "unknown": 38, "urgent": 3},
+    settlement_eta2=0.5795,
+    hours_spearman=-0.0576,
+    hours_p_value="0.0170",
+    baseline_mae=2.1068,
+    baseline_rmse=2.5516,
+    baseline_mispriced_pct=76.20,
+)
+
+# Corrected rate export, used from Week 5 on.
+V2_FACTS = DatasetFacts(
+    n_below_range=10,
+    n_above_range=13,
+    target_min=1.01,
+    target_max=10.13,
+    n_train=1920,
+    n_valid=480,
+    train_regimes={"standard": 1754, "unknown": 154, "urgent": 12},
+    valid_regimes={"standard": 438, "unknown": 39, "urgent": 3},
+    settlement_eta2=0.5913,
+    hours_spearman=-0.6469,
+    hours_p_value="0.0005",
+    baseline_mae=1.5632,
+    baseline_rmse=1.9081,
+    baseline_mispriced_pct=64.79,
+)
+
+FACTS_BY_TRAIN_MD5 = {
+    "bd93e62ba6e3bf89b8d582581e169824": V1_FACTS,
+    "7d75089eedfb8f2a0028dc20d4ea62e9": V2_FACTS,
+}
+
+
+@functools.lru_cache(maxsize=1)
+def dataset_facts() -> DatasetFacts:
+    """Return the expected numbers for the training export on disk, identified by MD5."""
+    from src.data import DATA_DIR, TRAIN_FILE
+
+    md5 = hashlib.md5((DATA_DIR / TRAIN_FILE).read_bytes()).hexdigest()
+    if md5 not in FACTS_BY_TRAIN_MD5:
+        raise AssertionError(f"Unknown training export (MD5 {md5}). Add its facts to FACTS_BY_TRAIN_MD5.")
+    return FACTS_BY_TRAIN_MD5[md5]
+
+
+def dataset_package_path(rel_path: str) -> Path:
+    """Locate a file of the unzipped dataset package, which may live outside the repo.
+
+    ``rel_path`` starts with ``freight_load_pricing/``. FREIGHT_DATA_DIR points at the
+    package's ``data`` folder, so its parent stands in for the package root.
+    """
+    in_repo = project_root() / rel_path
+    data_dir = os.environ.get("FREIGHT_DATA_DIR")
+    if in_repo.exists() or not data_dir:
+        return in_repo
+    return Path(data_dir).parent / Path(rel_path).relative_to("freight_load_pricing")
 
 
 def run_python(
@@ -402,9 +495,34 @@ def scorecard_headline_numbers(text: str) -> list[float]:
     return [float(x) for x in re.findall(r"\b\d+(?:\.\d+)?\b", "\n".join(kept))]
 
 
+def assert_baseline_matches_records(case: Any, overall: dict[str, float]) -> None:
+    """Check live baseline metrics against the committed record for the export on disk.
+
+    The Week 1 scorecard must always state the v1 metrics. On v2 the committed record is
+    the Week 5 re-run artifact, so the live metrics are compared with that as well.
+    """
+    live = (overall["mae"], overall["rmse"], overall["mispriced_pct"])
+    facts = dataset_facts()
+    expected = (facts.baseline_mae, facts.baseline_rmse, facts.baseline_mispriced_pct)
+    for value, want, places in zip(live, expected, (4, 4, 2)):
+        case.assertAlmostEqual(value, want, places=places)
+
+    nums = scorecard_headline_numbers(read_project_text("reports/03_heuristic_baseline_scorecard.md"))
+    reported = (V1_FACTS.baseline_mae, V1_FACTS.baseline_rmse, V1_FACTS.baseline_mispriced_pct)
+    for want, tol in zip(reported, (0.02, 0.02, 0.2)):
+        case.assertTrue(any(abs(n - want) <= tol for n in nums), f"{want} not found in the Week 1 scorecard")
+
+    if facts is V2_FACTS:
+        rerun = json.loads(read_project_text("artifacts/models/week5/w4_rerun/week2_benchmark_summary.json"))
+        recorded = rerun["valid_metrics"]["heuristic_baseline"]
+        for key, value in zip(("mae", "rmse", "mispriced_pct"), live):
+            case.assertAlmostEqual(value, float(recorded[key]), places=9, msg=f"{key} differs from the Week 5 re-run")
+
+
 def extract_overall_metrics(benchmark: dict[str, Any]) -> dict[str, float]:
     """Extract overall validation metrics dict {'n','mae','rmse','mispriced_pct','threshold'} from run_benchmark()."""
     required = {"mae", "rmse", "mispriced_pct"}
+    n_valid = dataset_facts().n_valid
 
     def _walk(obj: Any) -> list[dict[str, Any]]:
         found: list[dict[str, Any]] = []
@@ -422,11 +540,11 @@ def extract_overall_metrics(benchmark: dict[str, Any]) -> dict[str, float]:
         if isinstance(sub, dict):
             candidates = _walk(sub)
             for c in candidates:
-                if c.get("n") == 479 or len(candidates) == 1:
+                if c.get("n") == n_valid or len(candidates) == 1:
                     return c
     all_candidates = _walk(benchmark)
     for c in all_candidates:
-        if c.get("n") == 479:
+        if c.get("n") == n_valid:
             return c
     if all_candidates:
         return all_candidates[0]

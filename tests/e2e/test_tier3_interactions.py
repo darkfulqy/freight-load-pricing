@@ -44,7 +44,7 @@ class TestTier3Interactions(unittest.TestCase):
         self.assertEqual(below, int(a["target below documented min 1.05"]))
         self.assertEqual(above, int(a["target above documented max 9.8"]))
         self.assertEqual(below + above, len(out))
-        self.assertEqual(len(out), 24)
+        self.assertEqual(len(out), h.dataset_facts().n_out_of_range)
 
         text = h.read_project_text("reports/01_problem_framing_and_data_audit.md")
         self.assertIn("24", text)
@@ -56,8 +56,9 @@ class TestTier3Interactions(unittest.TestCase):
         from src.data import TARGET, pickup_regime
 
         train, valid = h.cached_splits()
-        self.assertEqual(len(train), 1921)
-        self.assertEqual(len(valid), 479)
+        facts = h.dataset_facts()
+        self.assertEqual(len(train), facts.n_train)
+        self.assertEqual(len(valid), facts.n_valid)
         self.assertTrue(set(train["load_id"]).isdisjoint(set(valid["load_id"])))
         self.assertEqual(len(set(train["load_id"]) | set(valid["load_id"])), 2400)
 
@@ -65,8 +66,8 @@ class TestTier3Interactions(unittest.TestCase):
         self.assertAlmostEqual(float(train[TARGET].std()), float(valid[TARGET].std()), delta=0.05)
         self.assertEqual(int((pickup_regime(train) == "urgent").sum()), 12)
         self.assertEqual(int((pickup_regime(valid) == "urgent").sum()), 3)
-        self.assertEqual(int((pickup_regime(train) == "unknown").sum()), 155)
-        self.assertEqual(int((pickup_regime(valid) == "unknown").sum()), 38)
+        self.assertEqual(int((pickup_regime(train) == "unknown").sum()), facts.train_regimes["unknown"])
+        self.assertEqual(int((pickup_regime(valid) == "unknown").sum()), facts.valid_regimes["unknown"])
         self.assertGreater(int((train[TARGET] > 9.8).sum()), 0)
         self.assertGreater(int((valid[TARGET] > 9.8).sum()), 0)
 
@@ -100,7 +101,7 @@ class TestTier3Interactions(unittest.TestCase):
         assoc = association_with_target(train_full, POST_OUTCOME_COLUMNS)
         eta2 = float(assoc.loc["finance_settlement_code", "value"])
         pval = float(assoc.loc["finance_settlement_code", "perm_p_value"])
-        self.assertAlmostEqual(eta2, 0.5795, places=3)
+        self.assertAlmostEqual(eta2, h.dataset_facts().settlement_eta2, places=4)
         self.assertLessEqual(pval, 0.001)
 
         text = h.read_project_text("reports/01_problem_framing_and_data_audit.md")
@@ -292,18 +293,16 @@ class TestTier3Interactions(unittest.TestCase):
 
         bench = run_benchmark()
         overall = h.extract_overall_metrics(bench)
-        self.assertEqual(int(overall["n"]), 479)
+        self.assertEqual(int(overall["n"]), h.dataset_facts().n_valid)
 
         rc, stdout, stderr = h.cached_baseline_cli()
         self.assertEqual(rc, 0, f"CLI failed:\n{stderr}")
         self.assertRegex(stdout, r"(?i)(usd\s*/\s*mile|\$/mile|usd\s+per\s+mile)")
-        self.assertRegex(stdout, r"(3\.67|2\.11|2\.57)")
+        self.assertIn(f"MAE = {h.dataset_facts().baseline_mae:.4f}", stdout)
 
         scorecard = h.read_project_text("reports/03_heuristic_baseline_scorecard.md")
         nums = h.scorecard_headline_numbers(scorecard)
-        self.assertTrue(any(abs(n - overall["mae"]) <= 0.02 for n in nums))
-        self.assertTrue(any(abs(n - overall["rmse"]) <= 0.02 for n in nums))
-        self.assertTrue(any(abs(n - overall["mispriced_pct"]) <= 0.2 for n in nums))
+        h.assert_baseline_matches_records(self, overall)
         self.assertTrue(any(abs(n - float(MISPRICING_THRESHOLD_USD_PER_MILE)) <= 1e-4 for n in nums))
         for count in ("479", "438", "38", "3"):
             self.assertIn(count, scorecard)
@@ -367,7 +366,7 @@ class TestTier3Interactions(unittest.TestCase):
         rc, stdout, stderr = h.cached_checks_cli()
         self.assertEqual(rc, 0, f"src.checks failed:\n{stderr}")
         self.assertIn("2400", stdout)
-        self.assertIn("0.5795", stdout)
+        self.assertIn(f"{h.dataset_facts().settlement_eta2:.4f}", stdout)
 
 
 if __name__ == "__main__":

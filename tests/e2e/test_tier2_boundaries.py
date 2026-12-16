@@ -55,7 +55,7 @@ class TestTier2Boundaries01To06(unittest.TestCase):
         self.assertRegex(text, r"(?i)(train(ing)?\s+split\s+only|train-split\s+only|80/20)")
 
     def test_f01_consistent_with_data_dictionary_metadata(self) -> None:
-        dd_text = h.read_project_text("freight_load_pricing/DATA_DICTIONARY.md")
+        dd_text = h.dataset_package_path("freight_load_pricing/DATA_DICTIONARY.md").read_text(encoding="utf-8")
         m_task = re.search(r"Task type:\s*\*{0,2}(\w+)\*{0,2}", dd_text)
         m_target = re.search(r"Target column:\s*`?([a-zA-Z0-9_]+)`?", dd_text)
         self.assertIsNotNone(m_task)
@@ -119,8 +119,8 @@ class TestTier2Boundaries01To06(unittest.TestCase):
     def test_f02_load_train_does_not_silently_clip_targets(self) -> None:
         df = h.cached_train_df(include_post_outcome=False)
         self.assertTrue(pd.api.types.is_float_dtype(df["agreed_rate_per_mile"]))
-        self.assertAlmostEqual(float(df["agreed_rate_per_mile"].min()), 1.0, places=6)
-        self.assertAlmostEqual(float(df["agreed_rate_per_mile"].max()), 10.14, places=6)
+        self.assertAlmostEqual(float(df["agreed_rate_per_mile"].min()), h.dataset_facts().target_min, places=6)
+        self.assertAlmostEqual(float(df["agreed_rate_per_mile"].max()), h.dataset_facts().target_max, places=6)
         self.assertEqual(int(df["agreed_rate_per_mile"].isna().sum()), 0)
 
     # --- Feature 3 Boundaries (5 tests) ---
@@ -277,15 +277,12 @@ class TestTier2Boundaries01To06(unittest.TestCase):
             r"`((?:src|freight_load_pricing|reports|notebooks|tests)/[A-Za-z0-9_./-]+\.[A-Za-z0-9]+)`",
             text,
         )
-        data_dir_env = os.environ.get("FREIGHT_DATA_DIR")
         for ref in set(md_links + backtick_paths):
             if ref.startswith(("http://", "https://", "mailto:")):
                 continue
             if "holdout" in ref:
                 continue
-            target = (root / ref)
-            if not target.exists() and data_dir_env and ref.endswith("freight_load_pricing_train.csv"):
-                target = Path(data_dir_env) / "freight_load_pricing_train.csv"
+            target = h.dataset_package_path(ref) if ref.startswith("freight_load_pricing/") else root / ref
             self.assertTrue(target.exists(), f"Broken file reference in audit report: {ref}")
 
     def test_f05_no_ansi_escapes_tracebacks_or_machine_local_paths(self) -> None:
@@ -535,8 +532,9 @@ class TestTier2Boundaries07To12(unittest.TestCase):
         df = h.cached_train_df()
         t42, v42 = split_train_validation(df, seed=42)
         t99, v99 = split_train_validation(df, seed=99)
-        self.assertEqual((len(t42), len(v42)), (1921, 479))
-        self.assertEqual((len(t99), len(v99)), (1921, 479))
+        expected = (h.dataset_facts().n_train, h.dataset_facts().n_valid)
+        self.assertEqual((len(t42), len(v42)), expected)
+        self.assertEqual((len(t99), len(v99)), expected)
         self.assertNotEqual(set(v42["load_id"]), set(v99["load_id"]))
 
     def test_f09_split_custom_valid_frac_extremes(self) -> None:
@@ -580,7 +578,7 @@ class TestTier2Boundaries07To12(unittest.TestCase):
         from src.data import HoldoutSealedError, load_holdout
 
         train, valid = h.cached_splits()
-        self.assertEqual((len(train), len(valid)), (1921, 479))
+        self.assertEqual((len(train), len(valid)), (h.dataset_facts().n_train, h.dataset_facts().n_valid))
         prev = os.environ.pop("FREIGHT_UNSEAL_HOLDOUT", None)
         try:
             with self.assertRaises(HoldoutSealedError):

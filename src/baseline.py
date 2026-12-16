@@ -441,7 +441,7 @@ def evaluate_baseline(
 def run_benchmark(
     threshold: float = MISPRICING_THRESHOLD_USD_PER_MILE,
 ) -> dict[str, Any]:
-    """Fit heuristic baseline on train (1,921) and benchmark on validation split (479)."""
+    """Fit heuristic baseline on the train split and benchmark on the validation split."""
     raw_df = load_train(include_post_outcome=False)
     train_df, valid_df = split_train_validation(raw_df)
 
@@ -553,7 +553,7 @@ def _format_scorecard_text(report: dict[str, Any]) -> str:
         f"Split Governance: train n={report['split']['n_train']}, "
         f"validation n={report['split']['n_validation']} (SEED=42; Week 4 holdout sealed)",
         "",
-        "Model Comparison on Held-Out Validation Split (n = 479):",
+        f"Model Comparison on Held-Out Validation Split (n = {int(ov['n'])}):",
         f"  Heuristic Baseline          : n={int(ov['n']):3d} | "
         f"MAE = {ov['mae']:.4f} USD/mile | RMSE = {ov['rmse']:.4f} USD/mile | "
         f"Mispriced (>{thresh:.2f} USD/mile) = {ov['mispriced_pct']:.2f}%",
@@ -576,7 +576,7 @@ def _format_scorecard_text(report: dict[str, Any]) -> str:
             )
 
     lines.append("")
-    lines.append("Mispricing Threshold Sensitivity (Validation n = 479):")
+    lines.append(f"Mispricing Threshold Sensitivity (Validation n = {int(ov['n'])}):")
     for _, row in report["threshold_sensitivity"].items():
         t_val = row["threshold_usd_per_mile"]
         lines.append(

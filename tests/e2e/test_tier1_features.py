@@ -77,24 +77,26 @@ class TestTier1Features01To06(unittest.TestCase):
         text = h.read_project_text("reports/01_problem_framing_and_data_audit.md")
         self.assertRegex(text, r"(?i)(not\s+clip|unclipped|do\s+not\s+clip|kept|retain|without\s+clipping)")
 
-    def test_f02_checks_target_outside_documented_range_reproduces_24_rows(self) -> None:
+    def test_f02_checks_target_outside_documented_range_reproduces_exact_rows(self) -> None:
         from src.checks import target_outside_documented_range
 
         df = h.cached_train_df(include_post_outcome=True)
         out = target_outside_documented_range(df)
-        self.assertEqual(len(out), 24)
+        facts = h.dataset_facts()
+        self.assertEqual(len(out), facts.n_out_of_range)
         self.assertEqual(list(out.columns), ["load_id", "agreed_rate_per_mile"])
-        self.assertEqual(int((out["agreed_rate_per_mile"] < 1.05).sum()), 7)
-        self.assertEqual(int((out["agreed_rate_per_mile"] > 9.8).sum()), 17)
-        self.assertAlmostEqual(float(out["agreed_rate_per_mile"].min()), 1.0, places=6)
-        self.assertAlmostEqual(float(out["agreed_rate_per_mile"].max()), 10.14, places=6)
+        self.assertEqual(int((out["agreed_rate_per_mile"] < 1.05).sum()), facts.n_below_range)
+        self.assertEqual(int((out["agreed_rate_per_mile"] > 9.8).sum()), facts.n_above_range)
+        self.assertAlmostEqual(float(out["agreed_rate_per_mile"].min()), facts.target_min, places=6)
+        self.assertAlmostEqual(float(out["agreed_rate_per_mile"].max()), facts.target_max, places=6)
         self.assertTrue(out["agreed_rate_per_mile"].is_monotonic_increasing)
 
     def test_f02_checks_cli_reports_target_range_anomalies(self) -> None:
         rc, stdout, _ = h.cached_checks_cli()
         self.assertEqual(rc, 0)
-        self.assertRegex(stdout, r"target below documented min 1\.05\s+7\b")
-        self.assertRegex(stdout, r"target above documented max 9\.8\s+17\b")
+        facts = h.dataset_facts()
+        self.assertRegex(stdout, rf"target below documented min 1\.05\s+{facts.n_below_range}\b")
+        self.assertRegex(stdout, rf"target above documented max 9\.8\s+{facts.n_above_range}\b")
 
     def test_f02_report_documents_continuous_target_distribution_stats(self) -> None:
         text = h.read_project_text("reports/01_problem_framing_and_data_audit.md")
@@ -158,14 +160,14 @@ class TestTier1Features01To06(unittest.TestCase):
         df_full = h.cached_train_df(include_post_outcome=True)
         train, _ = split_train_validation(df_full)
         assoc = association_with_target(train, FEATURES + POST_OUTCOME_COLUMNS)
-        self.assertAlmostEqual(float(assoc.loc["finance_settlement_code", "value"]), 0.5795, places=4)
+        facts = h.dataset_facts()
+        self.assertAlmostEqual(float(assoc.loc["finance_settlement_code", "value"]), facts.settlement_eta2, places=4)
         self.assertAlmostEqual(float(assoc.loc["finance_settlement_code", "perm_p_value"]), 0.0005, places=4)
-        self.assertAlmostEqual(float(assoc.loc["hours_to_pickup", "value"]), -0.0576, places=4)
-        self.assertAlmostEqual(float(assoc.loc["hours_to_pickup", "perm_p_value"]), 0.0170, places=4)
+        self.assertAlmostEqual(float(assoc.loc["hours_to_pickup", "value"]), facts.hours_spearman, places=4)
+        self.assertAlmostEqual(float(assoc.loc["hours_to_pickup", "perm_p_value"]), float(facts.hours_p_value), places=4)
         _, stdout, _ = h.cached_checks_cli()
-        self.assertIn("0.5795", stdout)
-        self.assertIn("-0.0576", stdout)
-        self.assertIn("0.0170", stdout)
+        self.assertRegex(stdout, rf"finance_settlement_code\s+eta_squared\s+{facts.settlement_eta2:.4f}\b")
+        self.assertRegex(stdout, rf"hours_to_pickup\s+spearman_rho\s+{facts.hours_spearman:.4f}\s+{facts.hours_p_value}\b")
 
     # --- Feature 4: Coverage, Missingness, Balance & Integrity Audit (5 tests) ---
 
@@ -277,15 +279,14 @@ class TestTier1Features01To06(unittest.TestCase):
                 table_block = []
         _check_table(table_block)
 
-    def test_f05_key_reproduced_numbers_match_ground_truth_train_data(self) -> None:
+    def test_f05_key_reproduced_numbers_match_week1_export(self) -> None:
         df = h.cached_train_df(include_post_outcome=True)
-        train, valid = h.cached_splits()
         text = h.read_project_text("reports/01_problem_framing_and_data_audit.md")
         self.assertRegex(text, rf"({len(df):,}|{len(df)})")
-        self.assertRegex(text, rf"({len(train):,}|{len(train)})")
-        self.assertIn(str(len(valid)), text)
+        self.assertRegex(text, rf"({h.V1_FACTS.n_train:,}|{h.V1_FACTS.n_train})")
+        self.assertIn(str(h.V1_FACTS.n_valid), text)
         self.assertIn(str(df.shape[1]), text)
-        self.assertIn("24", text)
+        self.assertIn(str(h.V1_FACTS.n_out_of_range), text)
         self.assertIn("15", text)
         self.assertIn("33", text)
         self.assertRegex(text, r"(3\.67|3\.68)")
@@ -398,7 +399,7 @@ class TestTier1Features07To12(unittest.TestCase):
 
         train, _ = h.cached_splits()
         r_train = spearman_rank_corr(train["hours_to_pickup"], train["agreed_rate_per_mile"])
-        self.assertAlmostEqual(float(r_train), -0.0576, places=2)
+        self.assertAlmostEqual(float(r_train), h.dataset_facts().hours_spearman, places=4)
 
     def test_f07_spearman_rank_corr_average_tie_handling(self) -> None:
         h.ensure_project_on_syspath()
@@ -572,8 +573,8 @@ class TestTier1Features07To12(unittest.TestCase):
         train, valid = h.cached_splits()
         self.assertEqual(df.shape, (2400, 11))
         self.assertNotIn("finance_settlement_code", df.columns)
-        self.assertEqual(len(train), 1921)
-        self.assertEqual(len(valid), 479)
+        self.assertEqual(len(train), h.dataset_facts().n_train)
+        self.assertEqual(len(valid), h.dataset_facts().n_valid)
         self.assertEqual(len(train) + len(valid), 2400)
 
     def test_f09_split_disjoint_and_exhaustive_load_ids(self) -> None:
@@ -591,11 +592,11 @@ class TestTier1Features07To12(unittest.TestCase):
         train, valid = h.cached_splits()
         self.assertEqual(
             pickup_regime(train).value_counts().to_dict(),
-            {"standard": 1754, "unknown": 155, "urgent": 12},
+            h.dataset_facts().train_regimes,
         )
         self.assertEqual(
             pickup_regime(valid).value_counts().to_dict(),
-            {"standard": 438, "unknown": 38, "urgent": 3},
+            h.dataset_facts().valid_regimes,
         )
         self.assertAlmostEqual(float(train[TARGET].median()), 3.67, places=2)
 
@@ -618,14 +619,14 @@ class TestTier1Features07To12(unittest.TestCase):
         pd.testing.assert_frame_equal(t_ref, t_shuf)
         pd.testing.assert_frame_equal(v_ref, v_shuf)
 
-    def test_f09_baseline_benchmark_evaluates_on_exact_479_validation_split(self) -> None:
+    def test_f09_baseline_benchmark_evaluates_on_exact_validation_split(self) -> None:
         h.ensure_project_on_syspath()
         import src.baseline as baseline
 
         res = baseline.run_benchmark()
         self.assertIsInstance(res, dict)
         overall = h.extract_overall_metrics(res)
-        self.assertEqual(int(overall["n"]), 479)
+        self.assertEqual(int(overall["n"]), h.dataset_facts().n_valid)
 
     # --- Feature 10: Reproducible Heuristic Pricing Baseline Code (6 tests) ---
 
@@ -650,7 +651,7 @@ class TestTier1Features07To12(unittest.TestCase):
         self.assertIsInstance(model, dict)
         preds = predict_baseline(model, valid[QUOTE_TIME_FEATURES])
         self.assertIsInstance(preds, np.ndarray)
-        self.assertEqual(preds.shape, (479,))
+        self.assertEqual(preds.shape, (h.dataset_facts().n_valid,))
         self.assertTrue(np.all(np.isfinite(preds)))
         self.assertTrue(np.all(preds > 0.0))
         self.assertTrue(np.all(preds < 25.0))
@@ -695,7 +696,7 @@ class TestTier1Features07To12(unittest.TestCase):
         self.assertRegex(stdout, r"(?i)\bmae\b")
         self.assertRegex(stdout, r"(?i)\brmse\b")
         self.assertRegex(stdout, r"(?i)(usd\s*/\s*mile|\$/mile|usd\s+per\s+mile)")
-        self.assertIn("479", stdout)
+        self.assertRegex(stdout, rf"Held-Out Validation Split \(n = {h.dataset_facts().n_valid}\)")
         self.assertRegex(stdout, r"(?i)standard")
         self.assertRegex(stdout, r"(?i)urgent")
         self.assertRegex(stdout, r"(?i)unknown")
@@ -703,7 +704,7 @@ class TestTier1Features07To12(unittest.TestCase):
 
         bench = run_benchmark()
         overall = h.extract_overall_metrics(bench)
-        self.assertEqual(int(overall["n"]), 479)
+        self.assertEqual(int(overall["n"]), h.dataset_facts().n_valid)
 
     def test_f10_baseline_invariant_to_carrier_bids_received_and_extra_columns(self) -> None:
         h.ensure_project_on_syspath()
@@ -753,26 +754,13 @@ class TestTier1Features07To12(unittest.TestCase):
             f"Threshold {thresh} not found in scorecard",
         )
 
-    def test_f11_scorecard_metrics_match_live_run_benchmark(self) -> None:
+    def test_f11_live_run_benchmark_matches_committed_records(self) -> None:
         h.ensure_project_on_syspath()
         from src.baseline import run_benchmark
 
         overall = h.extract_overall_metrics(run_benchmark())
-        text = h.read_project_text("reports/03_heuristic_baseline_scorecard.md")
-        self.assertIn("479", text)
-        nums = h.scorecard_headline_numbers(text)
-        self.assertTrue(
-            any(abs(n - overall["mae"]) <= 0.02 for n in nums),
-            f"Live MAE {overall['mae']:.4f} not matched in scorecard",
-        )
-        self.assertTrue(
-            any(abs(n - overall["rmse"]) <= 0.02 for n in nums),
-            f"Live RMSE {overall['rmse']:.4f} not matched in scorecard",
-        )
-        self.assertTrue(
-            any(abs(n - overall["mispriced_pct"]) <= 0.2 for n in nums),
-            f"Live mispriced_pct {overall['mispriced_pct']:.2f} not matched in scorecard",
-        )
+        self.assertIn(str(h.V1_FACTS.n_valid), h.read_project_text("reports/03_heuristic_baseline_scorecard.md"))
+        h.assert_baseline_matches_records(self, overall)
 
     def test_f11_scorecard_includes_slice_table_and_constant_median_comparison(self) -> None:
         text = h.read_project_text("reports/03_heuristic_baseline_scorecard.md")
@@ -840,7 +828,7 @@ class TestTier1Features07To12(unittest.TestCase):
         self.assertEqual(rc, 0, f"src.checks failed:\n{stderr}")
         self.assertIn("2400", stdout)
         self.assertIn("finance_settlement_code", stdout)
-        self.assertIn("0.5795", stdout)
+        self.assertIn(f"{h.dataset_facts().settlement_eta2:.4f}", stdout)
 
     def test_f12_load_holdout_raises_holdout_sealed_error_by_default(self) -> None:
         proc = h.run_python(
